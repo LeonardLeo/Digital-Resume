@@ -30,6 +30,10 @@ npm run preview
 
 On PowerShell, set `$env:PUBLIC_PROFILE = 'example'` before the build. The example does not include the personal portfolio evidence in its generated site. Set `BASE_PATH` for hosting under a repository subdirectory. Deploy the generated `dist/` directory to a static host.
 
+## Deploy to GitHub Pages
+
+In repository Settings → Pages, select GitHub Actions as the source. Then run **Publish Digital Resume** from the Actions tab on the main branch. The workflow builds for the configured repository path and publishes the static output. Review the profile before publishing.
+
 ## Validation
 
 ```bash
