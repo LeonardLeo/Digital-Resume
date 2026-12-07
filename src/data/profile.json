@@ -19,16 +19,86 @@
   ],
   "experience": [
     {
+      "id": "fiftyfirsts",
+      "role": "Lead Product Developer",
+      "organisation": "FiftyFirstsWellness",
+      "period": "June 2025 – Present",
+      "summary": "Lead development of the digital product and its website, including customer-facing functionality and administrative workflows.",
+      "skills": [
+        "Product development",
+        "Web development"
+      ]
+    },
+    {
+      "id": "property-eye",
+      "role": "CTO / Lead Product Developer",
+      "organisation": "Property Eye UK",
+      "period": "December 2024 – Present",
+      "summary": "Design and develop the technology for matching withdrawn property records against subsequent sales, with data ingestion and integration workflows.",
+      "skills": [
+        "Python",
+        "Data engineering",
+        "Product development"
+      ]
+    },
+    {
+      "id": "micro1",
+      "role": "AI Trainer / Expert (Writer and Reviewer)",
+      "organisation": "micro1",
+      "period": "May 2026 – Present",
+      "summary": "Develop and review domain-specific data science tasks, source relevant technical documents and assess submission quality against rubrics.",
+      "skills": [
+        "Data science",
+        "Data quality",
+        "Technical evaluation"
+      ]
+    },
+    {
+      "id": "azets",
+      "role": "Risk & Governance Data Analyst (Internship)",
+      "organisation": "Azets",
+      "period": "October 2024 – February 2025",
+      "summary": "Worked on data analysis within risk and governance, supporting the examination and reporting of relevant business information.",
+      "skills": [
+        "Data analysis",
+        "Data quality"
+      ]
+    },
+    {
+      "id": "researcher",
+      "role": "Topological Data Centre Researcher",
+      "organisation": "University of Buckingham",
+      "period": "August – December 2024",
+      "summary": "Undertook applied research involving topological data analysis and its application to predictive modelling.",
+      "skills": [
+        "Python",
+        "Statistics",
+        "Applied research",
+        "Machine learning"
+      ]
+    },
+    {
+      "id": "tcs",
+      "role": "Data Analyst",
+      "organisation": "TCS Biosciences",
+      "period": "February – June 2024",
+      "summary": "Worked on data analysis and the organisation of analytical information.",
+      "skills": [
+        "Data analysis"
+      ]
+    },
+    {
       "id": "teaching",
-      "role": "Data Science and Business Intelligence Instructor",
+      "role": "Lead Data Scientist & Lead Data Analyst; BI Developer",
       "organisation": "GOMYCODE",
-      "period": "2023 – 2024",
-      "summary": "Taught Python, data analysis, machine learning and business intelligence through practical projects.",
+      "period": "February 2023 – February 2024",
+      "summary": "Delivered practical data science, analytics, Python and business intelligence teaching across multiple cohorts, including machine-learning workflows and database fundamentals.",
       "skills": [
         "Python",
         "Machine learning",
         "Power BI",
-        "SQL"
+        "SQL",
+        "Data analysis"
       ]
     }
   ],
@@ -43,7 +113,12 @@
         "Python",
         "Machine learning",
         "Statistics"
-      ]
+      ],
+      "caseStudy": {
+        "problem": "Estimate prices when only coarse carat and quality categories are available.",
+        "approach": "Compare conditional cell means with histogram gradient boosting using identical five-fold partitions, and stress-test unseen feature combinations.",
+        "outcome": "Evaluated 16,000 labelled records; the boosting model reached pooled out-of-fold R² of 0.648220. A further 4,000 test predictions were checked for identifier alignment."
+      }
     },
     {
       "id": "climate",
@@ -56,7 +131,12 @@
         "Machine learning",
         "Power BI",
         "Product development"
-      ]
+      ],
+      "caseStudy": {
+        "problem": "Explore historical carbon and financial outcomes associated with business initiatives.",
+        "approach": "Build company-disjoint regression evaluation and similarity-weighted aggregate peer evidence, then expose it through a local decision-support explorer.",
+        "outcome": "Analysed 580,705 initiative records across 27,905 company IDs. The evaluation partition shared no company IDs with training."
+      }
     },
     {
       "id": "covid",
@@ -68,7 +148,12 @@
         "Python",
         "Data visualisation",
         "Product development"
-      ]
+      ],
+      "caseStudy": {
+        "problem": "Make early-pandemic policy and reported-outcome data explorable without hiding missing observations.",
+        "approach": "Use validated historical CSVs, interactive filters, country comparisons and bundled world topology for offline maps.",
+        "outcome": "The application covers 14,013 country-date records across 173 country codes. Desktop and mobile browser validation passed."
+      }
     },
     {
       "id": "books",
@@ -79,7 +164,30 @@
       "skills": [
         "Python",
         "Data engineering"
-      ]
+      ],
+      "caseStudy": {
+        "problem": "Extract consistent catalogue records from a practice website.",
+        "approach": "Separate data extraction, validation and structured output to support reproducible collection.",
+        "outcome": "A maintained and tested structured extraction workflow."
+      }
+    },
+    {
+      "id": "air-quality",
+      "title": "Air Quality Forecasting and CO Estimation",
+      "category": "Time series",
+      "description": "Chronological sensor-based CO estimation and multi-horizon forecasting.",
+      "url": "https://github.com/LeonardLeo/Air-Quality-Forecasting-and-CO-Estimation",
+      "skills": [
+        "Python",
+        "Machine learning",
+        "Statistics",
+        "Time series"
+      ],
+      "caseStudy": {
+        "problem": "Distinguish current pollutant estimation from future forecasting.",
+        "approach": "Use chronological splits, historical sensor features and horizon-aware target boundaries; compare against a median baseline and persistence.",
+        "outcome": "Evaluated 9,357 original hourly records. The one-hour forecast reached held-out R² of 0.7590; the 24-hour forecast did not beat persistence on MAE."
+      }
     }
   ],
   "research": [
@@ -92,5 +200,11 @@
     "Machine learning and analysis",
     "Product engineering",
     "Applied research"
+  ],
+  "awards": [
+    {
+      "title": "Isaac Jassim Award for Best Performance in Postgraduate Studies",
+      "detail": "University of Buckingham · 2025"
+    }
   ]
 }

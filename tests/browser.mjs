@@ -25,7 +25,30 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
     await page.screenshot({path:"review/"+name+".png",fullPage:true});
   }
+  await page.setViewportSize({width:1280,height:900});
+  await page.getByRole("link",{name:"Read case study →"}).first().click();
+  await page.getByRole("heading",{name:"The problem"}).waitFor();
+  await page.screenshot({path:"review/case-study.png",fullPage:true});
+  await page.goto("http://127.0.0.1:4321/builder/");
+  await page.getByRole("button",{name:"Clear selection"}).click();
+  assert.equal(await page.locator("[data-cv-entry]:not([hidden])").count(),0);
+  await page.locator("[data-select]").first().check();
+  assert.equal(await page.locator("[data-cv-entry]:not([hidden])").count(),1);
+  await page.locator("#target").fill("Data Analyst");
+  assert.match(await page.locator("#cv-headline").innerText(),/Target role: Data Analyst/);
+  const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download text"}).click();assert.equal((await download).suggestedFilename(),"digital-resume.txt");
+  await page.screenshot({path:"review/builder.png",fullPage:true});
   await page.emulateMedia({media:"print"});
   await page.pdf({path:"review/print-preview.pdf",format:"A4",printBackground:false});
+  await page.emulateMedia({media:"screen"});
+  await page.goto("http://127.0.0.1:4321/editor/");
+  await page.getByRole("button",{name:"Validate",exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector("#editor-status")?.textContent?.startsWith("Profile is valid"));
+  const original=await page.locator("#profile-json").inputValue();
+  await page.locator("#profile-json").fill("{invalid");await page.getByRole("button",{name:"Validate",exact:true}).click();assert.equal(await page.locator("#export-profile").isDisabled(),true);
+  await page.locator("#profile-json").fill(original);await page.getByRole("button",{name:"Validate",exact:true}).click();await page.waitForFunction(()=>!document.querySelector("#export-profile")?.disabled);
+  const exportFile=page.waitForEvent("download");await page.locator("#export-profile").click();assert.equal((await exportFile).suggestedFilename(),"profile.json");
+  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
+  await page.screenshot({path:"review/editor-mobile.png",fullPage:true});
   console.log("DIGITAL_RESUME_BROWSER_PASS");
 }finally{await browser?.close();proc.kill();}

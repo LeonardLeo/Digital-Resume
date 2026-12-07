@@ -1,0 +1,34 @@
+---
+import { schema } from "../lib/profile";
+import personal from "../data/profile.json";
+import example from "../data/example.json";
+import "../styles/global.css";
+const p=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:personal);
+const base=import.meta.env.BASE_URL;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Build a CV | {p.name}</title></head><body>
+<header class="site-header no-print"><div class="wrap topbar"><a class="wordmark" href={base}>{p.name}</a><nav><a href={base}>Professional profile</a><a href={base+"editor/"}>Profile editor</a></nav></div></header>
+<main class="wrap builder-page"><div class="section-head no-print"><p class="eyebrow">Digital Resume / CV workspace</p><h1>Make the CV relevant.</h1><p>Choose the experience and projects to include. Nothing is uploaded.</p></div>
+<div class="builder-grid"><aside class="builder-controls no-print"><h2>Choose content</h2><label for="target">Target role (optional)</label><input id="target" maxlength="100" placeholder="e.g. Data Scientist"/><div class="builder-actions"><button type="button" id="all">Select all</button><button type="button" id="none">Clear selection</button></div><fieldset><legend>Experience</legend>{p.experience.map(x=><label class="check"><input type="checkbox" data-select={x.id} checked/>{x.organisation} · {x.role}</label>)}</fieldset><fieldset><legend>Projects</legend>{p.projects.map(x=><label class="check"><input type="checkbox" data-select={x.id} checked/>{x.title}</label>)}</fieldset><div class="builder-actions"><button class="primary" id="print-cv">Print / save PDF</button><button id="text-cv">Download text</button></div><p id="selection-status" aria-live="polite"></p></aside>
+<article class="cv-sheet" id="cv-preview" aria-label="CV preview"><h2>{p.name}</h2><p id="cv-headline">{p.headline}</p><p>{p.location} · {p.links.map(x=>x.url).join(" · ")}</p><p>{p.intro}</p>
+<h3>Experience</h3>{p.experience.map(x=><section class="cv-entry" data-cv-entry={x.id}><h4>{x.role} | {x.organisation}</h4><p>{x.period}</p><p>{x.summary}</p></section>)}
+<h3>Projects</h3>{p.projects.map(x=><section class="cv-entry" data-cv-entry={x.id}><h4>{x.title}</h4><p>{x.description}</p><p class="cv-url">{x.url}</p></section>)}
+<h3>Education and recognition</h3>{p.education.map(e=><p>{e.degree} | {e.institution} | {e.detail}</p>)}{p.awards.map(a=><p>{a.title} | {a.detail}</p>)}
+<h3>Skills</h3><p id="cv-skills"></p></article></div></main>
+<script define:vars={{entries:[...p.experience,...p.projects].map(x=>({id:x.id,skills:x.skills})),headline:p.headline}}>
+const checks=[...document.querySelectorAll("[data-select]")];
+function refresh(){
+ const chosen=new Set(checks.filter(c=>c.checked).map(c=>c.dataset.select));
+ document.querySelectorAll("[data-cv-entry]").forEach(e=>e.hidden=!chosen.has(e.dataset.cvEntry));
+ document.getElementById("cv-skills").textContent=[...new Set(entries.filter(x=>chosen.has(x.id)).flatMap(x=>x.skills))].sort().join(" · ");
+ document.getElementById("selection-status").textContent=chosen.size+" entries selected.";
+ const target=document.getElementById("target").value.trim();
+ document.getElementById("cv-headline").textContent=target?"Target role: "+target+" | "+headline:headline;
+}
+for(const c of checks)c.addEventListener("change",refresh);
+document.getElementById("target").addEventListener("input",refresh);
+for(const id of ["all","none"])document.getElementById(id).addEventListener("click",()=>{checks.forEach(c=>c.checked=id==="all");refresh()});
+document.getElementById("print-cv").addEventListener("click",()=>window.print());
+document.getElementById("text-cv").addEventListener("click",()=>{const a=document.createElement("a");const url=URL.createObjectURL(new Blob([document.getElementById("cv-preview").innerText+"\n"],{type:"text/plain;charset=utf-8"}));a.href=url;a.download="digital-resume.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+refresh();
+</script></body></html>

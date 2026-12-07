@@ -2,7 +2,7 @@
 
 Recommended name: Digital-Resume
 
-Description: Configurable professional resume website with validated profile data, skill-linked experience and projects, responsive editorial design and a print-friendly CV.
+Description: Configurable professional resume website with validated profile data, skill-linked experience and projects, responsive editorial design, project case studies, a tailored CV builder and local profile editing.
 
 Website: Leave blank until a verified deployment exists.
 

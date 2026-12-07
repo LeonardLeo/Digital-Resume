@@ -1,6 +1,6 @@
 # Digital Resume
 
-A configurable professional website built with Astro and TypeScript. It combines a personal introduction, career history, project case summaries, skill-to-evidence filtering, education and research with a print-friendly CV view.
+A configurable professional website built with Astro and TypeScript. It combines a personal introduction, career history, project case studies, skill-to-evidence filtering, education, recognition and a local tailored CV workspace.
 
 ## Run locally
 
@@ -17,8 +17,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser checks exercise the skill filter, responsive widths and print preview. The print layout includes all experience and project entries even when a skill filter is active. The initial professional content is intentionally selective pending a review of the complete CV; it is not a final employment history. The original Streamlit source remains available in the repository.
+The browser checks exercise the skill filter, responsive widths and print preview. The print layout includes all experience and project entries even when a skill filter is active. The professional profile is a selected technical career history; review the contents before publishing. The original Streamlit source remains available in the repository.
 
 ## Product scope
 
-The first implementation uses a static site and a typed content file, with client-side filtering and browser print-to-PDF. Dedicated project case-study pages, a tailored CV builder, profile editing and publishing options are future milestones, not features of this initial version.
+The static site includes a dedicated case-study page for each project, a CV builder at `/builder/` with role targeting, selectable entries, derived skills, plain-text export and browser print-to-PDF, and a local profile editor at `/editor/` with JSON import, schema validation, preview and export. No data is uploaded, persisted remotely or published by the editor. Replace the configuration file and rebuild to publish changes. PDF export uses the browser print dialog; automated checks generate a PDF preview. A separate live deployment and final content and accessibility review remain future work.

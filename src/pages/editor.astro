@@ -1,0 +1,36 @@
+---
+import example from "../data/example.json";
+import "../styles/global.css";
+const base=import.meta.env.BASE_URL;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Configure Digital Resume</title></head><body>
+<header class="site-header"><div class="wrap topbar"><a class="wordmark" href={base}>Digital Resume</a><nav><a href={base}>Professional profile</a><a href={base+"builder/"}>CV builder</a></nav></div></header>
+<main class="wrap builder-page"><div class="section-head"><p class="eyebrow">Digital Resume / Profile configuration</p><h1>Make it your own.</h1><p>Edit the example profile or import your JSON. Validation and file export happen in your browser; changes are not published.</p></div>
+<div class="builder-grid"><section class="builder-controls"><h2>Profile JSON</h2><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button><button id="export-profile" disabled>Export JSON</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
+<script>
+import {schema} from "../lib/profile";
+const area=document.querySelector<HTMLTextAreaElement>("#profile-json")!,status=document.querySelector<HTMLElement>("#editor-status")!,exportButton=document.querySelector<HTMLButtonElement>("#export-profile")!;
+let valid:ReturnType<typeof schema.parse>|null=null;
+function validate(){
+ try{
+  if(area.value.length>262144)throw Error("Profile is too large.");
+  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;
+  status.textContent="Profile is valid. Ready to export.";
+  document.querySelector("#editor-name")!.textContent=valid.name;
+  document.querySelector("#editor-headline")!.textContent=valid.headline;
+  document.querySelector("#editor-summary")!.textContent=valid.intro;
+  for(const [id,values] of [["editor-experience",valid.experience.map(x=>x.role+" | "+x.organisation)],["editor-projects",valid.projects.map(x=>x.title)]] as [string,string[]][]){
+    document.getElementById(id)!.replaceChildren(...values.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));
+  }
+ }catch(e){valid=null;exportButton.disabled=true;status.textContent="Invalid profile: "+(e instanceof Error?e.message.slice(0,500):"Check the JSON.");}
+}
+area.addEventListener("input",()=>{valid=null;exportButton.disabled=true;status.textContent="Changes need validation.";});
+document.querySelector("#validate-profile")!.addEventListener("click",validate);
+document.querySelector<HTMLInputElement>("#import-profile")!.addEventListener("change",async e=>{
+ const file=(e.target as HTMLInputElement).files?.[0];if(!file)return;
+ if(file.size>262144){status.textContent="File too large.";return;}
+ area.value=await file.text();validate();
+});
+exportButton.addEventListener("click",()=>{if(!valid)return;const url=URL.createObjectURL(new Blob([JSON.stringify(valid,null,2)+"\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="profile.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+validate();
+</script></body></html>

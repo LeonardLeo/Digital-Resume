@@ -19,7 +19,7 @@ const base=import.meta.env.BASE_URL;
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap topbar">
 <a href={base} class="wordmark">{profile.name}</a>
-<nav aria-label="Main navigation"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#skills">Skills</a><button id="print" class="primary" type="button">Print / save CV <span aria-hidden="true">↗</span></button></nav>
+<nav aria-label="Main navigation"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#skills">Skills</a><a href={`${base}builder/`} class="primary">Build CV <span aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main id="main" class="wrap">
 <section class="hero" aria-labelledby="name"><div class="intro">
@@ -41,11 +41,12 @@ const base=import.meta.env.BASE_URL;
 <section class="section" id="experience"><div class="section-head"><p class="eyebrow">02 / Career</p><h2>Professional experience</h2></div>
 <div class="timeline">{profile.experience.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="role"><div class="period">{x.period}</div><div><h3>{x.role}</h3><p class="organisation">{x.organisation}</p><p>{x.summary}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div></div></article>)}</div><p data-empty="experience" hidden>No experience matches this skill.</p></section>
 <section class="section" id="projects"><div class="section-head"><p class="eyebrow">03 / Selected work</p><h2>Projects</h2></div>
-<div class="project-grid">{profile.projects.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="project"><p class="eyebrow">{x.category}</p><h3>{x.title}</h3><p>{x.description}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div><a href={x.url}>View project ↗</a></article>)}</div><p data-empty="projects" hidden>No projects match this skill.</p></section>
+<div class="project-grid">{profile.projects.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="project"><p class="eyebrow">{x.category}</p><h3>{x.title}</h3><p>{x.description}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div><a href={`${base}projects/${x.id}/`}>Read case study →</a></article>)}</div><p data-empty="projects" hidden>No projects match this skill.</p></section>
 <section class="section" id="research"><div class="section-head"><p class="eyebrow">04 / Academic work</p><h2>Research &amp; education</h2></div><div class="academic-grid">
 {profile.education.map(e=><article><p class="eyebrow">Education</p><h3>{e.degree}</h3><p>{e.institution}</p><p>{e.detail}</p></article>)}
+{profile.awards.map(a=><article><p class="eyebrow">Recognition</p><h3>{a.title}</h3><p>{a.detail}</p></article>)}
 {profile.research.map(r=><article><p class="eyebrow">Research</p><h3>{r.title}</h3><p>{r.description}</p></article>)}</div></section>
-</main><footer class="wrap footer"><span>{profile.name}</span><span>Digital Resume</span></footer>
+</main><footer class="wrap footer"><span>{profile.name}</span><a href={`${base}editor/`}>Configure your own profile →</a></footer>
 <script>
 const buttons=[...document.querySelectorAll<HTMLButtonElement>("[data-skill]")];
 const entries=[...document.querySelectorAll<HTMLElement>("[data-entry]")];

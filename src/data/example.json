@@ -34,7 +34,12 @@
       "url": "https://example.com",
       "skills": [
         "Python"
-      ]
+      ],
+      "caseStudy": {
+        "problem": "Organise an example dataset.",
+        "approach": "Validate the data and create a reproducible summary.",
+        "outcome": "Demonstration only."
+      }
     }
   ],
   "research": [],
@@ -42,5 +47,6 @@
     "Reporting",
     "Data quality",
     "Analytics"
-  ]
+  ],
+  "awards": []
 }
