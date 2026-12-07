@@ -50,6 +50,7 @@ try {
   await page.pdf({path:"review/print-preview.pdf",format:"A4",printBackground:false});
   await page.emulateMedia({media:"screen"});
   await page.goto("http://127.0.0.1:4321/editor/");
+  await page.locator(".advanced-editor summary").click();
   await page.getByRole("button",{name:"Validate",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector("#editor-status")?.textContent?.startsWith("Profile is valid"));
   const original=await page.locator("#profile-json").inputValue();
@@ -57,6 +58,18 @@ try {
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.equal(await page.locator("#editor-name").innerText(),"Taylor Example");
   assert.equal(JSON.parse(await page.locator("#profile-json").inputValue()).name,"Taylor Example");
+  await page.locator("[data-group=awards] summary").click();
+  await page.getByRole("button",{name:"Add recognition entry"}).click();
+  const award=page.locator("[data-entry=awards]").last();
+  await award.locator("[data-field=title]").fill("Example award");
+  await award.locator("[data-field=detail]").fill("Example institution");
+  assert.equal(await page.locator("#export-profile").isDisabled(),true);
+  await page.getByRole("button",{name:"Apply profile details"}).click();
+  assert.match(await page.locator("#editor-awards").innerText(),/Example award/);
+  await page.locator("[data-group=awards] summary").click();
+  await page.getByRole("button",{name:"Remove recognition entry"}).last().click();
+  await page.getByRole("button",{name:"Apply profile details"}).click();
+  assert.equal(await page.locator("#editor-awards li").count(),0);
   await page.locator("#profile-json").fill("{invalid");await page.getByRole("button",{name:"Validate",exact:true}).click();assert.equal(await page.locator("#export-profile").isDisabled(),true);
   await page.locator("#profile-json").fill(original);await page.getByRole("button",{name:"Validate",exact:true}).click();await page.waitForFunction(()=>!document.querySelector("#export-profile")?.disabled);
   const exportFile=page.waitForEvent("download");await page.locator("#export-profile").click();assert.equal((await exportFile).suggestedFilename(),"profile.json");

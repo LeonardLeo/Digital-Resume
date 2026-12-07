@@ -6,7 +6,7 @@ const base=import.meta.env.BASE_URL;
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Configure Digital Resume</title></head><body>
 <header class="site-header"><div class="wrap topbar"><a class="wordmark" href={base}>Digital Resume</a><nav><a href={base}>Professional profile</a><a href={base+"builder/"}>CV builder</a></nav></div></header>
 <main class="wrap builder-page"><div class="section-head"><p class="eyebrow">Digital Resume / Profile configuration</p><h1>Make it your own.</h1><p>Edit the example profile or import your JSON. Validation and file export happen in your browser; changes are not published.</p></div>
-<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Start with the essentials. Edit the complete configuration in the advanced editor below.</p><div id="basic-fields"></div><button id="apply-details" type="button">Apply profile details</button><h2 style="margin-top:24px">Advanced JSON editor</h2><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button><button id="export-profile" disabled>Export JSON</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
+<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Build your profile using the form. The advanced JSON editor remains available for bulk changes.</p><div id="basic-fields"></div><div id="entry-fields"></div><div class="builder-actions"><button class="primary" id="apply-details" type="button">Apply profile details</button></div><details class="advanced-editor"><summary>Advanced JSON editor</summary><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button></div></details><div class="builder-actions"><button id="export-profile" disabled>Export JSON</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><h3>Education</h3><ul id="editor-education"></ul><h3>Recognition</h3><ul id="editor-awards"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
 <script>
 import {schema} from "../lib/profile";
 const area=document.querySelector<HTMLTextAreaElement>("#profile-json")!,status=document.querySelector<HTMLElement>("#editor-status")!,exportButton=document.querySelector<HTMLButtonElement>("#export-profile")!;
@@ -21,25 +21,85 @@ for(const [key,labelText] of fields){
  if(control instanceof HTMLTextAreaElement)control.rows=key==="intro"?4:3;
  basic.append(label,control);controls.set(key,control);
 }
-function populateBasics(p:ReturnType<typeof schema.parse>){
+type Profile=ReturnType<typeof schema.parse>;
+type Field={key:string;label:string;multiline?:boolean;lines?:boolean};
+const groups:{key:"links"|"experience"|"projects"|"education"|"awards"|"research";label:string;fields:Field[]}[]=[
+ {key:"links",label:"Professional links",fields:[{key:"label",label:"Link label"},{key:"url",label:"HTTPS URL"}]},
+ {key:"experience",label:"Experience",fields:[{key:"id",label:"Unique ID (lowercase, hyphens)"},{key:"role",label:"Role"},{key:"organisation",label:"Organisation"},{key:"period",label:"Period"},{key:"summary",label:"Description",multiline:true},{key:"skills",label:"Skills (one per line)",lines:true}]},
+ {key:"projects",label:"Projects",fields:[{key:"id",label:"Unique ID (lowercase, hyphens)"},{key:"title",label:"Title"},{key:"category",label:"Category"},{key:"description",label:"Description",multiline:true},{key:"url",label:"HTTPS project URL"},{key:"skills",label:"Skills (one per line)",lines:true},{key:"caseStudy.problem",label:"Case study: problem (optional)",multiline:true},{key:"caseStudy.approach",label:"Case study: approach (optional)",multiline:true},{key:"caseStudy.outcome",label:"Case study: outcome (optional)",multiline:true}]},
+ {key:"education",label:"Education",fields:[{key:"degree",label:"Qualification"},{key:"institution",label:"Institution"},{key:"detail",label:"Dates and result"}]},
+ {key:"awards",label:"Recognition",fields:[{key:"title",label:"Award or recognition"},{key:"detail",label:"Details"}]},
+ {key:"research",label:"Research",fields:[{key:"title",label:"Title"},{key:"description",label:"Description",multiline:true}]}
+];
+const entryRoot=document.querySelector<HTMLElement>("#entry-fields")!;
+let serial=0;
+function dirty(){valid=null;exportButton.disabled=true;status.textContent="Form changes need to be applied.";}
+basic.addEventListener("input",dirty);
+function makeEntry(group:typeof groups[number],initial:Record<string,unknown>={}){
+ const row=document.createElement("fieldset");row.className="editor-entry";row.dataset.entry=group.key;
+ const legend=document.createElement("legend");legend.textContent=group.label+" entry";row.append(legend);
+ for(const field of group.fields){
+   const label=document.createElement("label");const id="entry-"+serial+"-"+field.key.replaceAll(".","-");
+   label.htmlFor=id;label.textContent=field.label;
+   const input=field.multiline||field.lines?document.createElement("textarea"):document.createElement("input");
+   input.id=id;input.dataset.field=field.key;input.maxLength=field.multiline?4000:1000;
+   if(input instanceof HTMLTextAreaElement)input.rows=3;
+   const value=field.key.startsWith("caseStudy.")?(initial.caseStudy as Record<string,unknown>|undefined)?.[field.key.split(".")[1]]:initial[field.key];
+   input.value=Array.isArray(value)?value.join("\n"):String(value??"");
+   row.append(label,input);
+ }
+ serial++;
+ const remove=document.createElement("button");remove.type="button";remove.className="secondary-action";remove.textContent="Remove "+group.label.toLowerCase()+" entry";
+ remove.addEventListener("click",()=>{row.remove();dirty();});row.append(remove);return row;
+}
+function populateEntries(p:Profile){
+ entryRoot.replaceChildren();
+ for(const group of groups){
+   const details=document.createElement("details");details.className="editor-group";details.dataset.group=group.key;
+   const title=document.createElement("summary");title.textContent=group.label+" ("+p[group.key].length+")";
+   const list=document.createElement("div");list.className="editor-entries";
+   for(const item of p[group.key])list.append(makeEntry(group,item));
+   const add=document.createElement("button");add.type="button";add.className="secondary-action";add.textContent="Add "+group.label.toLowerCase()+" entry";
+   add.addEventListener("click",()=>{list.append(makeEntry(group));dirty();list.lastElementChild?.querySelector<HTMLElement>("input,textarea")?.focus();});
+   details.append(title,list,add);entryRoot.append(details);
+ }
+}
+entryRoot.addEventListener("input",dirty);
+function collectEntries(){
+ const result:Record<string,unknown>={};
+ for(const group of groups){
+   result[group.key]=[...entryRoot.querySelectorAll<HTMLElement>('[data-entry="'+group.key+'"]')].map(row=>{
+     const item:Record<string,unknown>={},caseStudy:Record<string,string>={};
+     for(const field of group.fields){
+       const value=row.querySelector<HTMLInputElement|HTMLTextAreaElement>('[data-field="'+field.key+'"]')!.value.trim();
+       if(field.key.startsWith("caseStudy."))caseStudy[field.key.split(".")[1]]=value;
+       else item[field.key]=field.lines?value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):value;
+     }
+     if(Object.values(caseStudy).some(Boolean))item.caseStudy=caseStudy;
+     return item;
+   });
+ }
+ return result;
+}
+function populateBasics(p:Profile){
  for(const [key] of fields)controls.get(key)!.value=key==="focusAreas"?p.focusAreas.join("\n"):p[key];
 }
 document.querySelector("#apply-details")!.addEventListener("click",()=>{
  try{
   const p=schema.parse(JSON.parse(area.value));
   const updates=Object.fromEntries(fields.map(([key])=>[key,key==="focusAreas"?controls.get(key)!.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):controls.get(key)!.value.trim()]));
-  const merged=schema.parse({...p,...updates});area.value=JSON.stringify(merged,null,2);validate();
+  const merged=schema.parse({...p,...updates,...collectEntries()});area.value=JSON.stringify(merged,null,2);validate();
  }catch(e){status.textContent="Cannot apply details: "+(e instanceof Error?e.message.slice(0,300):"Check the configuration.");}
 });
 function validate(){
  try{
   if(area.value.length>262144)throw Error("Profile is too large.");
-  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;populateBasics(valid);
+  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;populateBasics(valid);populateEntries(valid);
   status.textContent="Profile is valid. Ready to export.";
   document.querySelector("#editor-name")!.textContent=valid.name;
   document.querySelector("#editor-headline")!.textContent=valid.headline;
   document.querySelector("#editor-summary")!.textContent=valid.intro;
-  for(const [id,values] of [["editor-experience",valid.experience.map(x=>x.role+" | "+x.organisation)],["editor-projects",valid.projects.map(x=>x.title)]] as [string,string[]][]){
+  for(const [id,values] of [["editor-experience",valid.experience.map(x=>x.role+" | "+x.organisation)],["editor-projects",valid.projects.map(x=>x.title)],["editor-education",valid.education.map(x=>x.degree+" | "+x.institution)],["editor-awards",valid.awards.map(x=>x.title)]] as [string,string[]][]){
     document.getElementById(id)!.replaceChildren(...values.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));
   }
  }catch(e){valid=null;exportButton.disabled=true;status.textContent="Invalid profile: "+(e instanceof Error?e.message.slice(0,500):"Check the JSON.");}
