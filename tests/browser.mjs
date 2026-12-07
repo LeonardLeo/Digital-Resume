@@ -28,6 +28,7 @@ try {
   for(const [name,width,height] of [["desktop",1440,1000],["mobile",390,844],["narrow",320,720]]){
     await page.setViewportSize({width,height});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
+    await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:"review/"+name+".png",fullPage:true});
     if(name!=="narrow")await capture(page,name);
   }
@@ -38,6 +39,7 @@ try {
   await page.goto("http://127.0.0.1:4321/builder/");
   await page.getByRole("button",{name:"Clear selection"}).click();
   assert.equal(await page.locator("[data-cv-entry]:not([hidden])").count(),0);
+  assert.equal(await page.locator("[data-group-heading=projects]").isVisible(),false);
   await page.locator("[data-select]").first().check();
   assert.equal(await page.locator("[data-cv-entry]:not([hidden])").count(),1);
   await page.locator("#target").fill("Data Analyst");
@@ -51,6 +53,10 @@ try {
   await page.getByRole("button",{name:"Validate",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector("#editor-status")?.textContent?.startsWith("Profile is valid"));
   const original=await page.locator("#profile-json").inputValue();
+  await page.locator("#basic-name").fill("Taylor Example");
+  await page.getByRole("button",{name:"Apply profile details"}).click();
+  assert.equal(await page.locator("#editor-name").innerText(),"Taylor Example");
+  assert.equal(JSON.parse(await page.locator("#profile-json").inputValue()).name,"Taylor Example");
   await page.locator("#profile-json").fill("{invalid");await page.getByRole("button",{name:"Validate",exact:true}).click();assert.equal(await page.locator("#export-profile").isDisabled(),true);
   await page.locator("#profile-json").fill(original);await page.getByRole("button",{name:"Validate",exact:true}).click();await page.waitForFunction(()=>!document.querySelector("#export-profile")?.disabled);
   const exportFile=page.waitForEvent("download");await page.locator("#export-profile").click();assert.equal((await exportFile).suggestedFilename(),"profile.json");
