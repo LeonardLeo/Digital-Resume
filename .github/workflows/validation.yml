@@ -20,6 +20,9 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_PROFILE: example
+      - run: npm run build
+        env:
+          BASE_PATH: /Digital-Resume/
       - uses: actions/upload-artifact@v4
         with:
           name: digital-resume-review
