@@ -59,8 +59,11 @@ try {
   const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download text"}).click();assert.equal((await download).suggestedFilename(),"digital-resume.txt");
   await page.locator("[data-section-toggle=education]").uncheck();assert.equal(await page.locator("[data-optional=education]").isVisible(),false);
   await page.locator("#cv-order").selectOption("projects");
+  await page.locator("#cv-style").selectOption("modern");await page.locator("#cv-density").selectOption("compact");
+  assert.equal(await page.locator("#cv-preview").getAttribute("data-style"),"modern");
+  await page.locator("#entry-search").fill("Micro1");assert.match(await page.locator("#entry-search-status").innerText(),/1 matching/);assert.equal(await page.locator("[data-cv-entry]:not([hidden])").count(),1);await page.locator("#entry-search").fill("");
   assert.equal(await page.locator("[data-group-heading]").first().getAttribute("data-group-heading"),"projects");
-  const html=page.waitForEvent("download");await page.getByRole("button",{name:"Download HTML"}).click();const htmlText=await readFile(await (await html).path(),"utf8");assert.match(htmlText,/<!doctype html>/);assert.ok(!htmlText.includes("MSc Applied Data Science"));assert.ok(!htmlText.includes("<script"));
+  const html=page.waitForEvent("download");await page.getByRole("button",{name:"Download HTML"}).click();const htmlText=await readFile(await (await html).path(),"utf8");assert.match(htmlText,/<!doctype html>/);assert.ok(!htmlText.includes("MSc Applied Data Science"));assert.ok(!htmlText.includes("<script"));assert.match(htmlText,/data-style="modern"/);assert.match(htmlText,/data-density="compact"/);
   await audit(page,"CV builder");await page.screenshot({path:"review/builder.png",fullPage:true});await capture(page,"builder");
   await page.emulateMedia({media:"print"});
   await page.pdf({path:"review/print-preview.pdf",format:"A4",printBackground:false});
@@ -106,6 +109,6 @@ try {
   await page.locator(".advanced-editor").evaluate(el=>el.removeAttribute("open"));await audit(page,"profile editor");await page.screenshot({path:"review/editor-mobile.png",fullPage:true});await capture(page,"editor_mobile");
   await page.locator("#basic-name").fill("Local Transfer Example");await page.getByRole("button",{name:"Apply profile details"}).click();
   await page.getByRole("button",{name:"Use in CV builder"}).click();await page.waitForURL("**/builder/");
-  await page.getByRole("heading",{name:"Local Transfer Example",exact:true}).waitFor();assert.equal(await page.locator("#cv-preview h2").innerText(),"Local Transfer Example");assert.equal(await page.evaluate(()=>sessionStorage.getItem("digital-resume:profile-transfer:v1")),null);
+  await page.getByRole("button",{name:"View CV",exact:true}).click();await page.getByRole("heading",{name:"Local Transfer Example",exact:true}).waitFor();assert.equal(await page.locator("#cv-preview h2").innerText(),"Local Transfer Example");assert.equal(await page.evaluate(()=>sessionStorage.getItem("digital-resume:profile-transfer:v1")),null);
   console.log("DIGITAL_RESUME_BROWSER_PASS");
 }finally{await browser?.close();proc.kill();}
