@@ -10,7 +10,8 @@ async function capture(page,name){const s=(await page.screenshot({type:"jpeg",qu
 try {
   for(let i=0;i<80;i++){try{if((await fetch("http://127.0.0.1:4321/")).ok)break;}catch{}if(i===79)throw Error("Preview unavailable");await new Promise(r=>setTimeout(r,250));}
   browser=await chromium.launch();
-  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const context=await browser.newContext({viewport:{width:1440,height:1000}});
+  const page=await context.newPage();
   await page.goto("http://127.0.0.1:4321/");
   await page.locator("h1").waitFor();
   await audit(page,"home");
