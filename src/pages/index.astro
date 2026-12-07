@@ -39,9 +39,9 @@ const base=import.meta.env.BASE_URL;
 <div class="filter-toolbar"><label for="skill-search">Find a skill</label><input id="skill-search" type="search" placeholder="Search skills" autocomplete="off"/></div><div class="filters" role="group" aria-label="Filter experience and projects by skill"><button type="button" data-skill="" aria-pressed="true">All skills</button>{skills.map(s=><button type="button" data-skill={s} aria-pressed="false">{s}</button>)}</div><p id="skill-empty" hidden>No skills match your search.</p><p class="filter-status" id="filter-status" aria-live="polite">Showing all experience and projects.</p>
 </section>
 <section class="section" id="experience"><div class="section-head"><p class="eyebrow">02 / Career</p><h2>Professional experience</h2></div>
-<div class="timeline">{profile.experience.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="role"><div class="period">{x.period}</div><div><h3>{x.role}</h3><p class="organisation">{x.organisation}</p><p>{x.summary}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div></div></article>)}</div><p data-empty="experience" hidden>No experience matches this skill.</p></section>
+<div class="timeline">{profile.experience.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="role"><div class="period">{x.period}</div><div><h3>{x.role}</h3><p class="organisation">{x.organisation}</p><p>{x.summary}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div></div></article>)}</div><nav class="section-pages" data-pager="experience" aria-label="Experience pages" hidden><button type="button" data-prev="experience">Previous experience</button><span data-page-status="experience" role="status"></span><button type="button" data-next="experience">Next experience</button></nav><p data-empty="experience" hidden>No experience matches this skill.</p></section>
 <section class="section" id="projects"><div class="section-head"><p class="eyebrow">03 / Selected work</p><h2>Projects</h2></div>
-<div class="project-grid">{profile.projects.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="project"><p class="eyebrow">{x.category}</p><h3>{x.title}</h3><p>{x.description}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div><a href={`${base}projects/${x.id}/`}>Read case study →</a></article>)}</div><p data-empty="projects" hidden>No projects match this skill.</p></section>
+<div class="project-grid">{profile.projects.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="project"><p class="eyebrow">{x.category}</p><h3>{x.title}</h3><p>{x.description}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div><a href={`${base}projects/${x.id}/`}>Read case study →</a></article>)}</div><nav class="section-pages" data-pager="projects" aria-label="Projects pages" hidden><button type="button" data-prev="projects">Previous projects</button><span data-page-status="projects" role="status"></span><button type="button" data-next="projects">Next projects</button></nav><p data-empty="projects" hidden>No projects match this skill.</p></section>
 <section class="section" id="research"><div class="section-head"><p class="eyebrow">04 / Academic work</p><h2>Research &amp; education</h2></div><div class="academic-grid">
 {profile.education.map(e=><article><p class="eyebrow">Education</p><h3>{e.degree}</h3><p>{e.institution}</p><p>{e.detail}</p></article>)}
 {profile.awards.map(a=><article><p class="eyebrow">Recognition</p><h3>{a.title}</h3><p>{a.detail}</p></article>)}
@@ -51,17 +51,33 @@ const base=import.meta.env.BASE_URL;
 const buttons=[...document.querySelectorAll<HTMLButtonElement>("[data-skill]")];
 const entries=[...document.querySelectorAll<HTMLElement>("[data-entry]")];
 const status=document.querySelector("#filter-status");
+let skill="";
+const pageSize=4;
+const groups=["experience","projects"] as const;
+const pages={experience:1,projects:1};
+function matches(entry:HTMLElement){return !skill||(JSON.parse(entry.dataset.skills??"[]") as string[]).includes(skill);}
+function display(){
+ for(const group of groups){
+  const all=[...document.querySelectorAll<HTMLElement>("#"+group+" [data-entry]")];
+  const matched=all.filter(matches),max=Math.max(1,Math.ceil(matched.length/pageSize));
+  pages[group]=Math.min(pages[group],max);
+  const shown=new Set(matched.slice((pages[group]-1)*pageSize,pages[group]*pageSize));
+  all.forEach(entry=>entry.hidden=!shown.has(entry));
+  document.querySelector<HTMLElement>('[data-empty="'+group+'"]')!.hidden=matched.length>0;
+  document.querySelector<HTMLElement>('[data-pager="'+group+'"]')!.hidden=matched.length<=pageSize;
+  document.querySelector<HTMLButtonElement>('[data-prev="'+group+'"]')!.disabled=pages[group]===1;
+  document.querySelector<HTMLButtonElement>('[data-next="'+group+'"]')!.disabled=pages[group]===max;
+  document.querySelector('[data-page-status="'+group+'"]')!.textContent=matched.length?String((pages[group]-1)*pageSize+1)+"–"+Math.min(pages[group]*pageSize,matched.length)+" of "+matched.length:"0 entries";
+ }
+ if(status)status.textContent=skill?"Found "+entries.filter(matches).length+" related entries for "+skill+".":"Showing all experience and projects across pages.";
+}
 for(const button of buttons)button.addEventListener("click",()=>{
-  const skill=button.dataset.skill??"";
-  for(const other of buttons)other.setAttribute("aria-pressed",String(other===button));
-  for(const entry of entries)entry.hidden=Boolean(skill)&&!(JSON.parse(entry.dataset.skills??"[]") as string[]).includes(skill);
-  for(const section of ["experience","projects"]){
-    const empty=document.querySelector<HTMLElement>('[data-empty="'+section+'"]');
-    const matched=document.querySelectorAll("#"+section+" [data-entry]:not([hidden])").length;
-    if(empty)empty.hidden=matched>0;
-  }
-  if(status)status.textContent=skill?"Showing "+entries.filter(e=>!e.hidden).length+" related entries for "+skill+".":"Showing all experience and projects.";
+ skill=button.dataset.skill??"";
+ buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+ pages.experience=pages.projects=1;display();
 });
+for(const group of groups)for(const [action,offset] of [["prev",-1],["next",1]] as const)document.querySelector('[data-'+action+'="'+group+'"]')!.addEventListener("click",()=>{pages[group]+=offset;display();});
+display();
 const search=document.querySelector<HTMLInputElement>("#skill-search")!;
 search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();for(const button of buttons)button.hidden=!!button.dataset.skill&&!button.dataset.skill.toLowerCase().includes(q);document.getElementById("skill-empty")!.hidden=buttons.some(b=>!!b.dataset.skill&&!b.hidden);});
 </script>

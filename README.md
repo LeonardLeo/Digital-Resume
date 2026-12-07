@@ -1,6 +1,6 @@
 # Digital Resume
 
-A configurable professional website built with Astro and TypeScript. It combines a personal introduction, career history, project case studies, skill-to-evidence filtering, education, recognition and a local tailored CV workspace.
+A configurable professional website built with Astro and TypeScript. It combines a personal introduction, career history, project case studies, searchable skill-to-evidence filtering, paginated experience and projects, education, recognition and a local tailored CV workspace.
 
 ## Run locally
 

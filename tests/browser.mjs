@@ -17,6 +17,14 @@ try {
   await audit(page,"home");
   assert.equal(await page.locator("[data-entry]").count()>0,true);
   const all=await page.locator("[data-entry]:not([hidden])").count();
+  assert.equal(await page.locator("#experience [data-entry]:not([hidden])").count(),4);
+  await page.getByRole("button",{name:"Next experience"}).click();
+  assert.equal(await page.locator("#experience [data-entry]:not([hidden])").count(),3);
+  assert.match(await page.locator("[data-page-status=experience]").innerText(),/5–7 of 7/);
+  await page.getByRole("button",{name:"Previous experience"}).click();
+  await page.getByRole("button",{name:"Next projects"}).click();
+  assert.equal(await page.locator("#projects [data-entry]:not([hidden])").count(),1);
+  await page.getByRole("button",{name:"Previous projects"}).click();
   await page.locator("#skill-search").fill("SQL");
   assert.equal(await page.getByRole("button",{name:"Python",exact:true}).isVisible(),false);
   await page.locator("#skill-search").fill("nonexistent skill");assert.equal(await page.locator("#skill-empty").isVisible(),true);
