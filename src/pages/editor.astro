@@ -6,15 +6,35 @@ const base=import.meta.env.BASE_URL;
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Configure Digital Resume</title></head><body>
 <header class="site-header"><div class="wrap topbar"><a class="wordmark" href={base}>Digital Resume</a><nav><a href={base}>Professional profile</a><a href={base+"builder/"}>CV builder</a></nav></div></header>
 <main class="wrap builder-page"><div class="section-head"><p class="eyebrow">Digital Resume / Profile configuration</p><h1>Make it your own.</h1><p>Edit the example profile or import your JSON. Validation and file export happen in your browser; changes are not published.</p></div>
-<div class="builder-grid"><section class="builder-controls"><h2>Profile JSON</h2><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button><button id="export-profile" disabled>Export JSON</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
+<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Start with the essentials. Edit the complete configuration in the advanced editor below.</p><div id="basic-fields"></div><button id="apply-details" type="button">Apply profile details</button><h2 style="margin-top:24px">Advanced JSON editor</h2><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button><button id="export-profile" disabled>Export JSON</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
 <script>
 import {schema} from "../lib/profile";
 const area=document.querySelector<HTMLTextAreaElement>("#profile-json")!,status=document.querySelector<HTMLElement>("#editor-status")!,exportButton=document.querySelector<HTMLButtonElement>("#export-profile")!;
 let valid:ReturnType<typeof schema.parse>|null=null;
+const basic=document.querySelector<HTMLElement>("#basic-fields")!;
+const fields=[["name","Full name"],["headline","Professional headline"],["focus","Focus label"],["intro","Professional introduction"],["location","Location"],["focusAreas","Focus areas (one per line)"]] as const;
+const controls=new Map<string,HTMLInputElement|HTMLTextAreaElement>();
+for(const [key,labelText] of fields){
+ const label=document.createElement("label");label.htmlFor="basic-"+key;label.textContent=labelText;
+ const control=key==="intro"||key==="focusAreas"?document.createElement("textarea"):document.createElement("input");
+ control.id="basic-"+key;control.maxLength=key==="intro"?2000:500;
+ if(control instanceof HTMLTextAreaElement)control.rows=key==="intro"?4:3;
+ basic.append(label,control);controls.set(key,control);
+}
+function populateBasics(p:ReturnType<typeof schema.parse>){
+ for(const [key] of fields)controls.get(key)!.value=key==="focusAreas"?p.focusAreas.join("\n"):p[key];
+}
+document.querySelector("#apply-details")!.addEventListener("click",()=>{
+ try{
+  const p=schema.parse(JSON.parse(area.value));
+  const updates=Object.fromEntries(fields.map(([key])=>[key,key==="focusAreas"?controls.get(key)!.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):controls.get(key)!.value.trim()]));
+  const merged=schema.parse({...p,...updates});area.value=JSON.stringify(merged,null,2);validate();
+ }catch(e){status.textContent="Cannot apply details: "+(e instanceof Error?e.message.slice(0,300):"Check the configuration.");}
+});
 function validate(){
  try{
   if(area.value.length>262144)throw Error("Profile is too large.");
-  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;
+  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;populateBasics(valid);
   status.textContent="Profile is valid. Ready to export.";
   document.querySelector("#editor-name")!.textContent=valid.name;
   document.querySelector("#editor-headline")!.textContent=valid.headline;
