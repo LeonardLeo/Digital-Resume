@@ -3,9 +3,11 @@ import { schema } from "../lib/profile";
 import leonard from "../data/profile.json";
 import example from "../data/example.json";
 import "../styles/global.css";
+import evidence from "../data/evidence.json";
 const profile=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:leonard);
 const skills=[...new Set([...profile.experience,...profile.projects].flatMap(x=>x.skills))].sort();
 const base=import.meta.env.BASE_URL;
+const featured=import.meta.env.PUBLIC_PROFILE!=="example"?profile.projects.find(p=>p.id==="climate"):undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -30,6 +32,7 @@ const base=import.meta.env.BASE_URL;
 {profile.education.slice(0,1).map(e=><div><h2>{e.degree}</h2><p>{e.institution}</p><p>{e.detail}</p></div>)}
 <hr/><p class="eyebrow">Focus areas</p><ul>{profile.focusAreas.map(area=><li>{area}</li>)}</ul>
 </aside></section>
+{featured&&<section class="featured-work" aria-label="Featured project"><div class="featured-copy"><p class="eyebrow">Selected work / 01</p><h2>{featured.title}</h2><p>{featured.description}</p><a href={`${base}projects/${featured.id}/`}>Explore the case study →</a></div><a class="featured-image" href={`${base}projects/${featured.id}/`} aria-label="View ClimateAction case study"><img src={`${base}evidence/${evidence.climate.file}`} alt={evidence.climate.caption} loading="lazy"/></a></section>}
 <section class="overview" aria-label="Explore my work"><p class="eyebrow">Index / Explore my work</p><div class="quick-grid">
 <a href="#experience"><small>01 / CAREER</small><strong>Professional experience</strong><span>Explore →</span></a>
 <a href="#projects"><small>02 / WORK</small><strong>Selected projects</strong><span>Explore →</span></a>

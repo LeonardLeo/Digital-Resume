@@ -46,7 +46,7 @@ try {
   }
   await page.setViewportSize({width:1280,height:900});
   await page.getByRole("link",{name:"Read case study →"}).first().click();
-  await page.getByRole("heading",{name:"The problem"}).waitFor();
+  await page.getByRole("heading",{name:"The problem"}).waitFor();await page.locator(".case-evidence img").evaluate(el=>el.decode());assert.ok(await page.locator(".case-evidence img").evaluate(el=>el.naturalWidth>0));
   await audit(page,"case study");await page.screenshot({path:"review/case-study.png",fullPage:true});await capture(page,"case_study");
   await page.goto("http://127.0.0.1:4321/builder/");
   await page.getByRole("button",{name:"Clear selection"}).click();
