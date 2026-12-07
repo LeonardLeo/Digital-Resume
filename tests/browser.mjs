@@ -40,6 +40,9 @@ try {
   await mkdir("review",{recursive:true});
   for(const [name,width,height] of [["desktop",1440,1000],["mobile",390,844],["narrow",320,720]]){
     await page.setViewportSize({width,height});
+    await page.goto("http://127.0.0.1:4321/");
+    await page.waitForFunction(()=>document.querySelector("#matched-experience")?.textContent?.includes("roles"));
+    if(width<=600)assert.equal(await page.locator(".focus-details").getAttribute("open"),null);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:"review/"+name+".png",fullPage:true});
