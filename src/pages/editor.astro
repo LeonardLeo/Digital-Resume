@@ -102,7 +102,7 @@ function validate(){
   document.querySelector("#editor-headline")!.textContent=valid.headline;
   document.querySelector("#editor-summary")!.textContent=valid.intro;
   for(const [id,values] of [["editor-experience",valid.experience.map(x=>x.role+" | "+x.organisation)],["editor-projects",valid.projects.map(x=>x.title)],["editor-education",valid.education.map(x=>x.degree+" | "+x.institution)],["editor-awards",valid.awards.map(x=>x.title)]] as [string,string[]][]){
-    document.getElementById(id)!.replaceChildren(...values.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));
+    const list=document.getElementById(id)!;list.replaceChildren(...values.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));list.hidden=values.length===0;const heading=list.previousElementSibling as HTMLElement|null;if(heading)heading.hidden=values.length===0;
   }
  }catch(e){valid=null;exportButton.disabled=true;useButton.disabled=true;status.textContent="Invalid profile: "+(e instanceof Error?e.message.slice(0,500):"Check the JSON.");}
 }

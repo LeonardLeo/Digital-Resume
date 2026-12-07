@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const proc=spawn(process.execPath,["node_modules/astro/astro.js","preview","--host","127.0.0.1","--port","4321"],{stdio:"inherit"});
 let browser;
 async function audit(page,label){const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();const critical=results.violations;console.log("ACCESSIBILITY",label,JSON.stringify(results.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}))));assert.equal(critical.length,0,label+" accessibility failures");}
-async function capture(page,name){const s=(await page.screenshot({type:"jpeg",quality:75})).toString("base64");for(let i=0;i<s.length;i+=6000)console.log("REVIEW_"+name+"_"+(i/6000)+" "+s.slice(i,i+6000));}
+async function capture(page,name){await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo(0,0)});const s=(await page.screenshot({type:"jpeg",quality:75})).toString("base64");for(let i=0;i<s.length;i+=6000)console.log("REVIEW_"+name+"_"+(i/6000)+" "+s.slice(i,i+6000));}
 try {
   for(let i=0;i<80;i++){try{if((await fetch("http://127.0.0.1:4321/")).ok)break;}catch{}if(i===79)throw Error("Preview unavailable");await new Promise(r=>setTimeout(r,250));}
   browser=await chromium.launch();
@@ -103,7 +103,7 @@ try {
   await page.locator("#profile-json").fill(original);await page.getByRole("button",{name:"Validate",exact:true}).click();await page.waitForFunction(()=>!document.querySelector("#export-profile")?.disabled);
   const exportFile=page.waitForEvent("download");await page.locator("#export-profile").click();assert.equal((await exportFile).suggestedFilename(),"profile.json");
   await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
-  await audit(page,"profile editor");await page.screenshot({path:"review/editor-mobile.png",fullPage:true});await capture(page,"editor_mobile");
+  await page.locator(".advanced-editor").evaluate(el=>el.removeAttribute("open"));await audit(page,"profile editor");await page.screenshot({path:"review/editor-mobile.png",fullPage:true});await capture(page,"editor_mobile");
   await page.locator("#basic-name").fill("Local Transfer Example");await page.getByRole("button",{name:"Apply profile details"}).click();
   await page.getByRole("button",{name:"Use in CV builder"}).click();await page.waitForURL("**/builder/");
   await page.getByRole("heading",{name:"Local Transfer Example",exact:true}).waitFor();assert.equal(await page.locator("#cv-preview h2").innerText(),"Local Transfer Example");assert.equal(await page.evaluate(()=>sessionStorage.getItem("digital-resume:profile-transfer:v1")),null);
