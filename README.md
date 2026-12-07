@@ -2,6 +2,10 @@
 
 A professional website and CV workspace built with Astro and TypeScript. Explore experience, research and project evidence, or configure an entirely different professional profile and compose a CV for a particular role.
 
+![Professional website with selected project evidence](docs/screenshots/profile.jpg)
+
+[Mobile profile](docs/screenshots/profile-mobile.jpg) · [Illustrated case study](docs/screenshots/case-study.jpg)
+
 ## Explore the profile
 
 The website links skills to relevant roles and projects, with a searchable skill index, paginated collections and dedicated case studies. Each illustrated case study includes a link to the original project evidence.
@@ -10,7 +14,11 @@ The website links skills to relevant roles and projects, with a searchable skill
 
 Choose experience and projects, reorder the main sections, select optional education, research, recognition and skills, and choose one of three document styles with standard or compact spacing. The preview updates as you work. Export a standalone HTML document, plain text or an A4 PDF through the browser print dialog.
 
-The profile editor supports JSON import, structured editing, reordering and validation. Use a validated profile directly in the CV builder, or export it for another session. Editing and composition run locally in the browser; the application does not upload profile information. A direct transfer uses temporary session storage, removed when consumed.
+![CV composition workspace with document styling and selection controls](docs/screenshots/cv-builder.jpg)
+
+The profile editor supports JSON import, structured editing, reordering and validation. Use a validated profile directly in the CV builder, or export it for another session. [View the mobile profile editor](docs/screenshots/editor-mobile.jpg).
+
+Editing and composition run locally in the browser; the application does not upload profile information. A direct transfer uses temporary session storage, removed when consumed.
 
 ## Run locally
 
