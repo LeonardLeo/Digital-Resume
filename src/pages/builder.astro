@@ -93,7 +93,8 @@ input.addEventListener("change",async()=>{
 });
 document.getElementById("reset-profile")!.addEventListener("click",()=>{profile=initial;input.value="";target.value="";renderProfile();status.textContent="Using the site profile.";});
 document.getElementById("print-cv")!.addEventListener("click",()=>window.print());
-document.getElementById("text-cv")!.addEventListener("click",()=>{const a=document.createElement("a");const url=URL.createObjectURL(new Blob([preview.innerText+"\n"],{type:"text/plain;charset=utf-8"}));a.href=url;a.download="digital-resume.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+function selectedText(){const clone=preview.cloneNode(true) as HTMLElement;clone.querySelectorAll("[hidden]").forEach(n=>n.remove());clone.removeAttribute("id");clone.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));clone.style.cssText="position:absolute;left:-100000px;top:0;width:760px;visibility:visible;display:block;";clone.setAttribute("aria-hidden","true");document.body.append(clone);try{return clone.innerText;}finally{clone.remove();}}
+document.getElementById("text-cv")!.addEventListener("click",()=>{const a=document.createElement("a");const url=URL.createObjectURL(new Blob([selectedText()+"\n"],{type:"text/plain;charset=utf-8"}));a.href=url;a.download="digital-resume.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 document.getElementById("html-cv")!.addEventListener("click",()=>{
  const copy=preview.cloneNode(true) as HTMLElement;copy.querySelectorAll("[hidden]").forEach(n=>n.remove());copy.removeAttribute("id");
  const doc=document.implementation.createHTMLDocument(profile.name+" — CV");
