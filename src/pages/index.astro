@@ -7,7 +7,7 @@ import evidence from "../data/evidence.json";
 const profile=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:leonard);
 const skills=[...new Set([...profile.experience,...profile.projects].flatMap(x=>x.skills))].sort();
 const base=import.meta.env.BASE_URL;
-const featured=import.meta.env.PUBLIC_PROFILE!=="example"?profile.projects.find(p=>p.id==="climate"):undefined;
+const featured=import.meta.env.PUBLIC_PROFILE!=="example"?profile.projects.find(p=>p.id==="climate"&&p.url==="https://github.com/LeonardLeo/ClimateAction-Insights-SMB"):undefined;
 ---
 <!doctype html>
 <html lang="en">

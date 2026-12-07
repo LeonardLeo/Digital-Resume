@@ -6,7 +6,7 @@ import "../../styles/global.css";
 import evidence from "../../data/evidence.json";
 export function getStaticPaths(){
  const profile=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:personal);
- return profile.projects.map((project,i)=>({params:{id:project.id},props:{project,name:profile.name,media:import.meta.env.PUBLIC_PROFILE==="example"?null:(evidence as Record<string,{file:string;caption:string;source:string}>)[project.id],next:profile.projects[(i+1)%profile.projects.length]}}));
+ return profile.projects.map((project,i)=>({params:{id:project.id},props:{project,name:profile.name,media:import.meta.env.PUBLIC_PROFILE==="example"?null:Object.values(evidence).find(item=>item.source.startsWith(project.url+"/blob/")),next:profile.projects[(i+1)%profile.projects.length]}}));
 }
 const {project,name,media,next}=Astro.props;
 const base=import.meta.env.BASE_URL;

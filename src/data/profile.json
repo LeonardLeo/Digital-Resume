@@ -2,7 +2,7 @@
   "name": "Leonard Onyiriuba",
   "headline": "Data Scientist & Product Developer",
   "focus": "Data · Technology · Product",
-  "intro": "I develop practical solutions through data analysis, machine learning, applied research and software engineering.",
+  "intro": "My work spans data science, software development and applied research. I enjoy turning difficult problems into practical tools, from analysing historical data and building predictive models to developing products that people can use.",
   "location": "United Kingdom",
   "links": [
     {
@@ -14,7 +14,12 @@
     {
       "degree": "MSc Applied Data Science",
       "institution": "University of Buckingham",
-      "detail": "Distinction · 2024"
+      "detail": "Distinction · 87/100 · 2024"
+    },
+    {
+      "degree": "BSc Economics",
+      "institution": "University of Lagos",
+      "detail": "Second Class Upper Division · 2019"
     }
   ],
   "experience": [
@@ -23,7 +28,7 @@
       "role": "Lead Product Developer",
       "organisation": "FiftyFirstsWellness",
       "period": "June 2025 – Present",
-      "summary": "Lead development of the digital product and its website, including customer-facing functionality and administrative workflows.",
+      "summary": "Lead the development of the FiftyFirstsWellness digital platform, including its public website and administrative workflows. The website launched in December 2025; my work has also included setting up its Fresha booking account.",
       "skills": [
         "Product development",
         "Web development"
@@ -34,7 +39,7 @@
       "role": "CTO / Lead Product Developer",
       "organisation": "Property Eye UK",
       "period": "December 2024 – Present",
-      "summary": "Design and develop the technology for matching withdrawn property records against subsequent sales, with data ingestion and integration workflows.",
+      "summary": "Design and develop a platform for identifying withdrawn estate-agency properties that subsequently sell. Work includes structured bulk ingestion, data validation, Land Registry integration and commission recovery workflows. The platform remains in development.",
       "skills": [
         "Python",
         "Data engineering",
@@ -46,7 +51,7 @@
       "role": "AI Trainer / Expert (Writer and Reviewer)",
       "organisation": "Micro1",
       "period": "May 2026 – Present",
-      "summary": "Develop and review domain-specific data science tasks, source relevant technical documents and assess submission quality against rubrics.",
+      "summary": "Write and review data-science tasks for AI training, select domain-specific source documents and define assessment rubrics. Review submissions for technical accuracy and quality against those criteria.",
       "skills": [
         "Data science",
         "Data quality",
@@ -58,10 +63,14 @@
       "role": "Risk & Governance Data Analyst (Internship)",
       "organisation": "Azets",
       "period": "October 2024 – February 2025",
-      "summary": "Worked on data analysis within risk and governance, supporting the examination and reporting of relevant business information.",
+      "summary": "Helped move risk-register reporting from Excel to Power BI, developing country-level dashboards and a global risk-register dashboard. Built data collection, transformation and validation workflows and worked with risk, governance, IT and compliance stakeholders on consistent reporting.",
       "skills": [
         "Data analysis",
-        "Data quality"
+        "Data quality",
+        "Power BI",
+        "Data engineering",
+        "SQL",
+        "Risk analytics"
       ]
     },
     {
@@ -69,7 +78,7 @@
       "role": "Topological Data Centre Researcher",
       "organisation": "University of Buckingham",
       "period": "August – December 2024",
-      "summary": "Undertook applied research involving topological data analysis and its application to predictive modelling.",
+      "summary": "Investigated topological data analysis as a means of improving predictive modelling, including credit default prediction. Developed reproducible Python workflows to examine the use of topological features alongside conventional statistical and machine-learning methods.",
       "skills": [
         "Python",
         "Statistics",
@@ -82,9 +91,14 @@
       "role": "Data Analyst",
       "organisation": "TCS Biosciences",
       "period": "February – June 2024",
-      "summary": "Worked on data analysis and the organisation of analytical information.",
+      "summary": "Analysed market, sales and product-performance data; developed SQL and Python A/B testing workflows, and built reporting dashboards in Looker and Qlik Sense. Worked with stakeholders to define KPIs and automate reporting.",
       "skills": [
-        "Data analysis"
+        "Data analysis",
+        "SQL",
+        "Python",
+        "A/B testing",
+        "Looker",
+        "Qlik Sense"
       ]
     },
     {
@@ -92,7 +106,7 @@
       "role": "Lead Data Scientist & Lead Data Analyst; BI Developer",
       "organisation": "GOMYCODE",
       "period": "February 2023 – February 2024",
-      "summary": "Delivered practical data science, analytics, Python and business intelligence teaching across multiple cohorts, including machine-learning workflows and database fundamentals.",
+      "summary": "Taught data science, data analysis, Python, machine learning and business intelligence across more than five cohorts, reaching around 50 learners. Supported colleagues with onboarding and delivered a university talk and a public masterclass.",
       "skills": [
         "Python",
         "Machine learning",
@@ -193,7 +207,7 @@
   "research": [
     {
       "title": "Enhancing Default Prediction Using Topological Data Analysis",
-      "description": "MSc dissertation investigating topological features in credit default prediction."
+      "description": "MSc dissertation (86/100) examining whether topological features can improve credit-default prediction using public credit datasets."
     }
   ],
   "focusAreas": [

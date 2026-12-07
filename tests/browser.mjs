@@ -69,6 +69,7 @@ try {
   await page.pdf({path:"review/print-preview.pdf",format:"A4",printBackground:false});
   await page.emulateMedia({media:"screen"});
   const sample=JSON.parse(await readFile("src/data/example.json","utf8"));sample.name="Imported Example";
+  await page.locator(".import-panel summary").click();
   await page.locator("#builder-import").setInputFiles({name:"profile.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(sample))});
   await page.getByText("Imported Imported Example.",{exact:false}).waitFor();
   assert.equal(await page.locator("#cv-preview h2").innerText(),"Imported Example");
