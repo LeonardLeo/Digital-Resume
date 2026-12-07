@@ -19,9 +19,9 @@ assert "Print / save PDF" not in text
 full,text=read_pdf(Path("review/full-cv.pdf"))
 assert 1<=full<=5,full
 for term in ("Leonard Onyiriuba","FiftyFirstsWellness","Property Eye","Azets","University of Lagos","Diamond Price Prediction","GOMYCODE"):
-    assert term in text,term
+    assert term in " ".join(text.split()),(term,text)
 assert "Download HTML" not in text
 assert all(page.strip() for page in text.split("\f")[:-1]),"Empty page"
 print(f"PDF_EXPORT_PASS: targeted={short} page; full={full} pages; content verified")
 for name in ("print-preview","full-cv"):
-    subprocess.run(["pdftoppm","-f","1","-l","1","-r","100","-png",f"review/{name}.pdf",f"review/{name}"],check=True)
+    subprocess.run(["pdftoppm","-r","100","-png",f"review/{name}.pdf",f"review/{name}"],check=True)
