@@ -44,7 +44,7 @@
     {
       "id": "micro1",
       "role": "AI Trainer / Expert (Writer and Reviewer)",
-      "organisation": "micro1",
+      "organisation": "Micro1",
       "period": "May 2026 – Present",
       "summary": "Develop and review domain-specific data science tasks, source relevant technical documents and assess submission quality against rubrics.",
       "skills": [
@@ -124,7 +124,7 @@
       "id": "climate",
       "title": "ClimateAction Insights",
       "category": "Product development",
-      "description": "Company-disjoint modelling and an aggregate climate initiative explorer.",
+      "description": "Interactive initiative screening using historical company evidence, budget constraints and explainable trade-offs.",
       "url": "https://github.com/LeonardLeo/ClimateAction-Insights-SMB",
       "skills": [
         "Python",
@@ -134,8 +134,8 @@
       ],
       "caseStudy": {
         "problem": "Explore historical carbon and financial outcomes associated with business initiatives.",
-        "approach": "Build company-disjoint regression evaluation and similarity-weighted aggregate peer evidence, then expose it through a local decision-support explorer.",
-        "outcome": "Analysed 580,705 initiative records across 27,905 company IDs. The evaluation partition shared no company IDs with training."
+        "approach": "Aggregate company-level peer outcomes, compare weighted and unweighted historical medians, and present investment and carbon trade-offs through an interactive opportunity map.",
+        "outcome": "Analysed 580,705 initiative records. A retrospective diagnostic across 120 held-out companies found reductions in company-balanced mean absolute error of 18.5% for carbon, 15.0% for financial savings and 15.1% for capital expenditure."
       }
     },
     {
