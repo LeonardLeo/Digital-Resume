@@ -22,3 +22,9 @@ The browser checks exercise the skill filter, responsive widths and print previe
 ## Product scope
 
 The static site includes a dedicated case-study page for each project, a CV builder at `/builder/` with role targeting, selectable entries, derived skills, plain-text export and browser print-to-PDF, and a local profile editor at `/editor/` with JSON import, schema validation, preview and export. No data is uploaded, persisted remotely or published by the editor. Replace the configuration file and rebuild to publish changes. PDF export uses the browser print dialog; automated checks generate a PDF preview. A separate live deployment and final content and accessibility review remain future work.
+
+## Validation and configuration
+
+The [browser validation](https://github.com/LeonardLeo/Digital-Resume/actions/runs/47792331633) exercised the skill explorer, case-study navigation, tailored CV selection and text export, JSON validation and profile export. Automated axe checks reported no violations on the four tested pages. This is not a comprehensive manual accessibility certification. The current profile editor also provides labelled fields for the basic professional details alongside the advanced JSON configuration. The CV preview hides empty experience and project sections. No personal data is transmitted by these local editing features.
+
+The [review artifacts](https://github.com/LeonardLeo/Digital-Resume/actions/runs/47792331633/artifacts/16047076796) contain screenshots and a PDF preview. The site is not yet deployed, and the selected professional history should be reviewed before publication.
