@@ -29,6 +29,8 @@ npm ci
 npm run dev
 ```
 
+Open the [professional profile](http://localhost:4321/), [CV builder](http://localhost:4321/builder/) or [profile editor](http://localhost:4321/editor/) after starting the development server. The editor works locally; it does not administer or publish the hosted website.
+
 Edit `src/data/profile.json` to configure the published profile. The independent example profile is in `src/data/example.json`.
 
 ```bash
@@ -40,7 +42,7 @@ On PowerShell, set `$env:PUBLIC_PROFILE = 'example'` before the build. The examp
 
 ## Deploy to GitHub Pages
 
-In repository Settings → Pages, select GitHub Actions as the source. Then run **Publish Digital Resume** from the Actions tab on the main branch. The workflow builds for the configured repository path and publishes the static output. Review the profile before publishing.
+In repository Settings → Pages, select GitHub Actions as the source. Then run [**Publish Digital Resume**](https://github.com/LeonardLeo/Digital-Resume/actions/workflows/pages.yml) from the Actions tab on the main branch. The workflow builds for the configured repository path and publishes the static output. Review the profile before publishing.
 
 ## Validation
 
