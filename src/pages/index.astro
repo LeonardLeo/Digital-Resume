@@ -1,0 +1,66 @@
+---
+import { schema } from "../lib/profile";
+import leonard from "../data/profile.json";
+import example from "../data/example.json";
+import "../styles/global.css";
+const profile=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:leonard);
+const skills=[...new Set([...profile.experience,...profile.projects].flatMap(x=>x.skills))].sort();
+const base=import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{profile.name} | Digital Resume</title>
+<meta name="description" content={profile.intro}/>
+<meta name="theme-color" content="#f7f5ef"/>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap topbar">
+<a href={base} class="wordmark">{profile.name}</a>
+<nav aria-label="Main navigation"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#skills">Skills</a><button id="print" class="primary" type="button">Print / save CV <span aria-hidden="true">↗</span></button></nav>
+</div></header>
+<main id="main" class="wrap">
+<section class="hero" aria-labelledby="name"><div class="intro">
+<p class="eyebrow">{profile.focus}</p><h1 id="name">{profile.name}<span>.</span></h1>
+<h2>{profile.headline}</h2><p class="lead">{profile.intro}</p>
+<div class="hero-links"><span>{profile.location}</span>{profile.links.map(x=><a href={x.url}>{x.label} ↗</a>)}</div>
+</div><aside class="profile-card" aria-label="Professional profile"><p class="eyebrow">Professional profile</p>
+{profile.education.slice(0,1).map(e=><div><h2>{e.degree}</h2><p>{e.institution}</p><p>{e.detail}</p></div>)}
+<hr/><p class="eyebrow">Focus areas</p><ul><li>Machine learning and analysis</li><li>Product engineering</li><li>Applied research</li></ul>
+</aside></section>
+<section class="overview" aria-label="Explore my work"><p class="eyebrow">Explore my work</p><div class="quick-grid">
+<a href="#experience"><small>01 / CAREER</small><strong>Professional experience</strong><span>Explore →</span></a>
+<a href="#projects"><small>02 / WORK</small><strong>Selected projects</strong><span>Explore →</span></a>
+<a href="#research"><small>03 / STUDY</small><strong>Research &amp; education</strong><span>Explore →</span></a>
+</div></section>
+<section class="section" id="skills"><div class="section-head"><p class="eyebrow">01 / Technical expertise</p><h2>Skills in practice</h2><p>Select a skill to see related roles and projects.</p></div>
+<div class="filters" role="group" aria-label="Filter experience and projects by skill"><button type="button" data-skill="" aria-pressed="true">All skills</button>{skills.map(s=><button type="button" data-skill={s} aria-pressed="false">{s}</button>)}</div><p class="filter-status" id="filter-status" aria-live="polite">Showing all experience and projects.</p>
+</section>
+<section class="section" id="experience"><div class="section-head"><p class="eyebrow">02 / Career</p><h2>Professional experience</h2></div>
+<div class="timeline">{profile.experience.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="role"><div class="period">{x.period}</div><div><h3>{x.role}</h3><p class="organisation">{x.organisation}</p><p>{x.summary}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div></div></article>)}</div><p data-empty="experience" hidden>No experience matches this skill.</p></section>
+<section class="section" id="projects"><div class="section-head"><p class="eyebrow">03 / Selected work</p><h2>Projects</h2></div>
+<div class="project-grid">{profile.projects.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="project"><p class="eyebrow">{x.category}</p><h3>{x.title}</h3><p>{x.description}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div><a href={x.url}>View project ↗</a></article>)}</div><p data-empty="projects" hidden>No projects match this skill.</p></section>
+<section class="section" id="research"><div class="section-head"><p class="eyebrow">04 / Academic work</p><h2>Research &amp; education</h2></div><div class="academic-grid">
+{profile.education.map(e=><article><p class="eyebrow">Education</p><h3>{e.degree}</h3><p>{e.institution}</p><p>{e.detail}</p></article>)}
+{profile.research.map(r=><article><p class="eyebrow">Research</p><h3>{r.title}</h3><p>{r.description}</p></article>)}</div></section>
+</main><footer class="wrap footer"><span>{profile.name}</span><span>Digital Resume</span></footer>
+<script>
+const buttons=[...document.querySelectorAll<HTMLButtonElement>("[data-skill]")];
+const entries=[...document.querySelectorAll<HTMLElement>("[data-entry]")];
+const status=document.querySelector("#filter-status");
+for(const button of buttons)button.addEventListener("click",()=>{
+  const skill=button.dataset.skill??"";
+  for(const other of buttons)other.setAttribute("aria-pressed",String(other===button));
+  for(const entry of entries)entry.hidden=Boolean(skill)&&!(JSON.parse(entry.dataset.skills??"[]") as string[]).includes(skill);
+  for(const section of ["experience","projects"]){
+    const empty=document.querySelector<HTMLElement>('[data-empty="'+section+'"]');
+    const matched=document.querySelectorAll("#"+section+" [data-entry]:not([hidden])").length;
+    if(empty)empty.hidden=matched>0;
+  }
+  if(status)status.textContent=skill?"Showing "+entries.filter(e=>!e.hidden).length+" related entries for "+skill+".":"Showing all experience and projects.";
+});
+document.querySelector("#print")?.addEventListener("click",()=>window.print());
+</script>
+</body></html>

@@ -1,0 +1,27 @@
+name: Validate Digital Resume
+on:
+  push:
+    branches: [main, 'portfolio/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run build
+        env:
+          PUBLIC_PROFILE: example
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digital-resume-review
+          path: review/
+          if-no-files-found: error

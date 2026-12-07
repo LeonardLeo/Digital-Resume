@@ -1,0 +1,91 @@
+{
+  "name": "Leonard Onyiriuba",
+  "headline": "Data Scientist & Product Developer",
+  "focus": "Data · Technology · Product",
+  "intro": "I develop practical solutions through data analysis, machine learning, applied research and software engineering.",
+  "location": "United Kingdom",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/LeonardLeo"
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Applied Data Science",
+      "institution": "University of Buckingham",
+      "detail": "Distinction · 2024"
+    }
+  ],
+  "experience": [
+    {
+      "id": "teaching",
+      "role": "Data Science and Business Intelligence Instructor",
+      "organisation": "GOMYCODE",
+      "period": "2023 – 2024",
+      "summary": "Taught Python, data analysis, machine learning and business intelligence through practical projects.",
+      "skills": [
+        "Python",
+        "Machine learning",
+        "Power BI",
+        "SQL"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "diamond",
+      "title": "Diamond Price Prediction",
+      "category": "Machine learning",
+      "description": "Regression modelling, feature-band analysis and out-of-fold validation.",
+      "url": "https://github.com/LeonardLeo/Diamond-Price-Prediction",
+      "skills": [
+        "Python",
+        "Machine learning",
+        "Statistics"
+      ]
+    },
+    {
+      "id": "climate",
+      "title": "ClimateAction Insights",
+      "category": "Product development",
+      "description": "Company-disjoint modelling and an aggregate climate initiative explorer.",
+      "url": "https://github.com/LeonardLeo/ClimateAction-Insights-SMB",
+      "skills": [
+        "Python",
+        "Machine learning",
+        "Power BI",
+        "Product development"
+      ]
+    },
+    {
+      "id": "covid",
+      "title": "COVID-19 Policy and Outcomes Dashboard",
+      "category": "Data visualisation",
+      "description": "Interactive historical policy and outcomes exploration with offline geographical maps.",
+      "url": "https://github.com/LeonardLeo/COVID-19-Policy-and-Outcomes-Dashboard",
+      "skills": [
+        "Python",
+        "Data visualisation",
+        "Product development"
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Automated Book Data Extraction",
+      "category": "Data engineering",
+      "description": "A structured data extraction workflow for a practice book catalogue.",
+      "url": "https://github.com/LeonardLeo/Automated-Book-Data-Extraction",
+      "skills": [
+        "Python",
+        "Data engineering"
+      ]
+    }
+  ],
+  "research": [
+    {
+      "title": "Enhancing Default Prediction Using Topological Data Analysis",
+      "description": "MSc dissertation investigating topological features in credit default prediction."
+    }
+  ]
+}
