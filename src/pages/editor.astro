@@ -5,8 +5,8 @@ const base=import.meta.env.BASE_URL;
 ---
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Configure Digital Resume</title></head><body>
 <header class="site-header"><div class="wrap topbar"><a class="wordmark" href={base}>Digital Resume</a><nav><a href={base}>Professional profile</a><a href={base+"builder/"}>CV builder</a></nav></div></header>
-<main class="wrap builder-page"><div class="section-head"><p class="eyebrow">Digital Resume / Profile configuration</p><h1>Make it your own.</h1><p>Edit the example profile or import your JSON. Validation and file export happen in your browser; changes are not published.</p></div>
-<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Build your profile using the form. The advanced JSON editor remains available for bulk changes.</p><div id="basic-fields"></div><div id="entry-fields"></div><div class="builder-actions"><button class="primary" id="apply-details" type="button">Apply profile details</button></div><details class="advanced-editor"><summary>Advanced JSON editor</summary><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button></div></details><div class="builder-actions"><button id="export-profile" disabled>Export JSON</button><button type="button" id="open-builder" class="primary" disabled>Use in CV builder</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><h3>Education</h3><ul id="editor-education"></ul><h3>Recognition</h3><ul id="editor-awards"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
+<main class="wrap builder-page"><div class="section-head"><p class="eyebrow">Digital Resume / Profile configuration</p><h1>Edit your profile.</h1><p>Edit the example profile or import your JSON. Validation and file export happen in your browser; changes are not published.</p></div>
+<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Build your profile using the form. The advanced JSON editor remains available for bulk changes.</p><details open class="editor-group" id="basic-group"><summary>Personal details</summary><div id="basic-fields"></div></details><div id="entry-fields"></div><div class="builder-actions"><button class="primary" id="apply-details" type="button">Apply profile details</button></div><details class="advanced-editor"><summary>Advanced JSON editor</summary><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button></div></details><div class="builder-actions"><button id="export-profile" disabled>Export JSON</button><button type="button" id="open-builder" class="primary" disabled>Use in CV builder</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><h3>Education</h3><ul id="editor-education"></ul><h3>Recognition</h3><ul id="editor-awards"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
 <script>
 import {transferProfile} from "../lib/transfer";
 import {schema} from "../lib/profile";
@@ -38,8 +38,8 @@ let serial=0;
 function dirty(){valid=null;exportButton.disabled=true;useButton.disabled=true;status.textContent="Form changes need to be applied.";}
 basic.addEventListener("input",dirty);
 function makeEntry(group:typeof groups[number],initial:Record<string,unknown>={}){
- const row=document.createElement("fieldset");row.className="editor-entry";row.dataset.entry=group.key;
- const legend=document.createElement("legend");legend.textContent=group.label+" entry";row.append(legend);
+ const row=document.createElement("details");row.className="editor-entry";row.dataset.entry=group.key;
+ const legend=document.createElement("summary");const entryTitle=()=>String(initial.title||initial.role||initial.degree||initial.label||"New entry");legend.textContent=entryTitle();row.append(legend);
  for(const field of group.fields){
    const label=document.createElement("label");const id="entry-"+serial+"-"+field.key.replaceAll(".","-");
    label.htmlFor=id;label.textContent=field.label;
@@ -49,10 +49,11 @@ function makeEntry(group:typeof groups[number],initial:Record<string,unknown>={}
    const value=field.key.startsWith("caseStudy.")?(initial.caseStudy as Record<string,unknown>|undefined)?.[field.key.split(".")[1]]:initial[field.key];
    input.value=Array.isArray(value)?value.join("\n"):String(value??"");
    row.append(label,input);
+   if(["title","role","degree","label"].includes(field.key))input.addEventListener("input",()=>{legend.textContent=input.value.trim()||"New entry";});
  }
  serial++;
  const remove=document.createElement("button");remove.type="button";remove.className="secondary-action";remove.textContent="Remove "+group.label.toLowerCase()+" entry";
- remove.addEventListener("click",()=>{row.remove();dirty();});row.append(remove);return row;
+ remove.addEventListener("click",()=>{const parent=row.parentElement;row.remove();parent?.dispatchEvent(new Event("entries-changed"));dirty();});const up=document.createElement("button");up.type="button";up.className="secondary-action";up.textContent="Move entry up";up.addEventListener("click",()=>{if(row.previousElementSibling){row.parentElement!.insertBefore(row,row.previousElementSibling);dirty();up.focus();}});const down=document.createElement("button");down.type="button";down.className="secondary-action";down.textContent="Move entry down";down.addEventListener("click",()=>{if(row.nextElementSibling){row.parentElement!.insertBefore(row.nextElementSibling,row);dirty();down.focus();}});row.append(up,down,remove);return row;
 }
 function populateEntries(p:Profile){
  entryRoot.replaceChildren();
@@ -61,12 +62,15 @@ function populateEntries(p:Profile){
    const title=document.createElement("summary");title.textContent=group.label+" ("+p[group.key].length+")";
    const list=document.createElement("div");list.className="editor-entries";
    for(const item of p[group.key])list.append(makeEntry(group,item));
+   list.addEventListener("entries-changed",()=>title.textContent=group.label+" ("+list.children.length+")");
+   list.addEventListener("toggle",ev=>{const current=ev.target;if(current instanceof HTMLDetailsElement&&current.open)for(const other of list.querySelectorAll("details.editor-entry"))if(other!==current)other.removeAttribute("open");},true);
    const add=document.createElement("button");add.type="button";add.className="secondary-action";add.textContent="Add "+group.label.toLowerCase()+" entry";
-   add.addEventListener("click",()=>{list.append(makeEntry(group));dirty();list.lastElementChild?.querySelector<HTMLElement>("input,textarea")?.focus();});
+   add.addEventListener("click",()=>{const row=makeEntry(group);list.append(row);row.open=true;list.dispatchEvent(new Event("entries-changed"));dirty();row.querySelector<HTMLElement>("input,textarea")?.focus();});
    details.append(title,list,add);entryRoot.append(details);
  }
 }
 entryRoot.addEventListener("input",dirty);
+entryRoot.addEventListener("toggle",ev=>{const current=ev.target;if(current instanceof HTMLDetailsElement&&current.classList.contains("editor-group")&&current.open)for(const other of entryRoot.querySelectorAll(".editor-group"))if(other!==current)other.removeAttribute("open");},true);
 function collectEntries(){
  const result:Record<string,unknown>={};
  for(const group of groups){

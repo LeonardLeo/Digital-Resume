@@ -86,6 +86,12 @@ try {
   await page.getByRole("button",{name:"Validate",exact:true}).click();
   await page.waitForFunction(()=>document.querySelector("#editor-status")?.textContent?.startsWith("Profile is valid"));
   const original=await page.locator("#profile-json").inputValue();
+  await page.locator("[data-group=experience] summary").first().click();await page.locator("[data-entry=experience] summary").first().click();
+  await page.getByRole("button",{name:"Add experience entry"}).click();const extra=page.locator("[data-entry=experience]").last();
+  for(const [field,value] of Object.entries({id:"second",role:"Second role",organisation:"Example organisation",period:"2022",summary:"Example responsibility",skills:"Python"}))await extra.locator(`[data-field=${field}]`).fill(value);
+  await extra.getByRole("button",{name:"Move entry up"}).click();assert.equal(await page.locator("[data-entry=experience]").first().locator("[data-field=id]").inputValue(),"second");
+  await page.getByRole("button",{name:"Apply profile details"}).click();assert.equal(JSON.parse(await page.locator("#profile-json").inputValue()).experience[0].id,"second");
+  await page.locator("#profile-json").fill(original);await page.getByRole("button",{name:"Validate",exact:true}).click();
   await page.locator("#basic-name").fill("Taylor Example");
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.equal(await page.locator("#editor-name").innerText(),"Taylor Example");
@@ -99,7 +105,7 @@ try {
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.match(await page.locator("#editor-awards").innerText(),/Example award/);
   await page.locator("[data-group=awards] summary").click();
-  await page.getByRole("button",{name:"Remove recognition entry"}).last().click();
+  await page.locator("[data-entry=awards] summary").last().click();await page.getByRole("button",{name:"Remove recognition entry"}).last().click();
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.equal(await page.locator("#editor-awards li").count(),0);
   await page.locator("#profile-json").fill("{invalid");await page.getByRole("button",{name:"Validate",exact:true}).click();assert.equal(await page.locator("#export-profile").isDisabled(),true);
