@@ -17,9 +17,23 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: sudo apt-get install -y poppler-utils
+      - run: python tests/check_pdf.py
+      - run: |
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          for path in Path('review').glob('*cv-*.png'):
+              b=base64.b64encode(path.read_bytes()).decode()
+              for i in range(0,len(b),6000): print(f'PDF_{path.stem}_{i//6000} '+b[i:i+6000])
+          PY
       - run: npm run build
         env:
           PUBLIC_PROFILE: example
+      - run: |
+          test ! -e dist/evidence
+          grep -q 'Alex Morgan' dist/index.html
+          ! grep -q 'Leonard Onyiriuba' dist/index.html
       - run: npm run build
         env:
           BASE_PATH: /Digital-Resume/

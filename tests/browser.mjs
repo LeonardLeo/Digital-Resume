@@ -68,6 +68,11 @@ try {
   await page.emulateMedia({media:"print"});
   await page.pdf({path:"review/print-preview.pdf",format:"A4",printBackground:false});
   await page.emulateMedia({media:"screen"});
+  await page.getByRole("button",{name:"Select all",exact:true}).click();
+  await page.locator("[data-section-toggle=education]").check();
+  await page.locator("#cv-density").selectOption("normal");
+  await page.locator("#cv-style").selectOption("editorial");
+  await page.pdf({path:"review/full-cv.pdf",format:"A4",printBackground:false});
   const sample=JSON.parse(await readFile("src/data/example.json","utf8"));sample.name="Imported Example";
   await page.locator(".import-panel summary").click();
   await page.locator("#builder-import").setInputFiles({name:"profile.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(sample))});
@@ -97,7 +102,7 @@ try {
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.equal(await page.locator("#editor-name").innerText(),"Taylor Example");
   assert.equal(JSON.parse(await page.locator("#profile-json").inputValue()).name,"Taylor Example");
-  await page.locator("[data-group=awards] summary").click();
+  await page.locator("[data-group=awards] > summary").click();
   await page.getByRole("button",{name:"Add recognition entry"}).click();
   const award=page.locator("[data-entry=awards]").last();
   await award.locator("[data-field=title]").fill("Example award");
@@ -105,7 +110,7 @@ try {
   assert.equal(await page.locator("#export-profile").isDisabled(),true);
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.match(await page.locator("#editor-awards").innerText(),/Example award/);
-  await page.locator("[data-group=awards] summary").click();
+  await page.locator("[data-group=awards] > summary").click();
   await page.locator("[data-entry=awards] summary").last().click();await page.getByRole("button",{name:"Remove recognition entry"}).last().click();
   await page.getByRole("button",{name:"Apply profile details"}).click();
   assert.equal(await page.locator("#editor-awards li").count(),0);
