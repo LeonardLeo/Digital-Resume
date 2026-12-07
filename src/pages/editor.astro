@@ -6,11 +6,13 @@ const base=import.meta.env.BASE_URL;
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Configure Digital Resume</title></head><body>
 <header class="site-header"><div class="wrap topbar"><a class="wordmark" href={base}>Digital Resume</a><nav><a href={base}>Professional profile</a><a href={base+"builder/"}>CV builder</a></nav></div></header>
 <main class="wrap builder-page"><div class="section-head"><p class="eyebrow">Digital Resume / Profile configuration</p><h1>Make it your own.</h1><p>Edit the example profile or import your JSON. Validation and file export happen in your browser; changes are not published.</p></div>
-<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Build your profile using the form. The advanced JSON editor remains available for bulk changes.</p><div id="basic-fields"></div><div id="entry-fields"></div><div class="builder-actions"><button class="primary" id="apply-details" type="button">Apply profile details</button></div><details class="advanced-editor"><summary>Advanced JSON editor</summary><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button></div></details><div class="builder-actions"><button id="export-profile" disabled>Export JSON</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><h3>Education</h3><ul id="editor-education"></ul><h3>Recognition</h3><ul id="editor-awards"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
+<div class="builder-grid"><section class="builder-controls"><h2>Profile details</h2><p class="muted">Build your profile using the form. The advanced JSON editor remains available for bulk changes.</p><div id="basic-fields"></div><div id="entry-fields"></div><div class="builder-actions"><button class="primary" id="apply-details" type="button">Apply profile details</button></div><details class="advanced-editor"><summary>Advanced JSON editor</summary><label for="import-profile">Import JSON (max 256 KiB)</label><input type="file" id="import-profile" accept=".json,application/json"/><label for="profile-json">Edit profile</label><textarea id="profile-json" rows="20" spellcheck="false">{JSON.stringify(example,null,2)}</textarea><div class="builder-actions"><button class="primary" id="validate-profile">Validate</button></div></details><div class="builder-actions"><button id="export-profile" disabled>Export JSON</button><button type="button" id="open-builder" class="primary" disabled>Use in CV builder</button></div><p role="status" id="editor-status"></p></section><section class="cv-sheet"><p class="eyebrow">Validated preview</p><h2 id="editor-name">Example profile</h2><p id="editor-headline"></p><p id="editor-summary"></p><h3>Experience</h3><ul id="editor-experience"></ul><h3>Projects</h3><ul id="editor-projects"></ul><h3>Education</h3><ul id="editor-education"></ul><h3>Recognition</h3><ul id="editor-awards"></ul><p>To publish your own version, replace <code>src/data/profile.json</code> with your exported file and rebuild the site.</p></section></div></main>
 <script>
+import {transferProfile} from "../lib/transfer";
 import {schema} from "../lib/profile";
 const area=document.querySelector<HTMLTextAreaElement>("#profile-json")!,status=document.querySelector<HTMLElement>("#editor-status")!,exportButton=document.querySelector<HTMLButtonElement>("#export-profile")!;
 let valid:ReturnType<typeof schema.parse>|null=null;
+const useButton=document.querySelector<HTMLButtonElement>("#open-builder")!;
 const basic=document.querySelector<HTMLElement>("#basic-fields")!;
 const fields=[["name","Full name"],["headline","Professional headline"],["focus","Focus label"],["intro","Professional introduction"],["location","Location"],["focusAreas","Focus areas (one per line)"]] as const;
 const controls=new Map<string,HTMLInputElement|HTMLTextAreaElement>();
@@ -33,7 +35,7 @@ const groups:{key:"links"|"experience"|"projects"|"education"|"awards"|"research
 ];
 const entryRoot=document.querySelector<HTMLElement>("#entry-fields")!;
 let serial=0;
-function dirty(){valid=null;exportButton.disabled=true;status.textContent="Form changes need to be applied.";}
+function dirty(){valid=null;exportButton.disabled=true;useButton.disabled=true;status.textContent="Form changes need to be applied.";}
 basic.addEventListener("input",dirty);
 function makeEntry(group:typeof groups[number],initial:Record<string,unknown>={}){
  const row=document.createElement("fieldset");row.className="editor-entry";row.dataset.entry=group.key;
@@ -93,8 +95,8 @@ document.querySelector("#apply-details")!.addEventListener("click",()=>{
 });
 function validate(){
  try{
-  if(area.value.length>262144)throw Error("Profile is too large.");
-  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;populateBasics(valid);populateEntries(valid);
+  if(new TextEncoder().encode(area.value).length>262144)throw Error("Profile is too large.");
+  valid=schema.parse(JSON.parse(area.value));exportButton.disabled=false;useButton.disabled=false;populateBasics(valid);populateEntries(valid);
   status.textContent="Profile is valid. Ready to export.";
   document.querySelector("#editor-name")!.textContent=valid.name;
   document.querySelector("#editor-headline")!.textContent=valid.headline;
@@ -102,15 +104,16 @@ function validate(){
   for(const [id,values] of [["editor-experience",valid.experience.map(x=>x.role+" | "+x.organisation)],["editor-projects",valid.projects.map(x=>x.title)],["editor-education",valid.education.map(x=>x.degree+" | "+x.institution)],["editor-awards",valid.awards.map(x=>x.title)]] as [string,string[]][]){
     document.getElementById(id)!.replaceChildren(...values.map(v=>{const li=document.createElement("li");li.textContent=v;return li;}));
   }
- }catch(e){valid=null;exportButton.disabled=true;status.textContent="Invalid profile: "+(e instanceof Error?e.message.slice(0,500):"Check the JSON.");}
+ }catch(e){valid=null;exportButton.disabled=true;useButton.disabled=true;status.textContent="Invalid profile: "+(e instanceof Error?e.message.slice(0,500):"Check the JSON.");}
 }
-area.addEventListener("input",()=>{valid=null;exportButton.disabled=true;status.textContent="Changes need validation.";});
+area.addEventListener("input",()=>{valid=null;exportButton.disabled=true;useButton.disabled=true;status.textContent="Changes need validation.";});
 document.querySelector("#validate-profile")!.addEventListener("click",validate);
 document.querySelector<HTMLInputElement>("#import-profile")!.addEventListener("change",async e=>{
  const file=(e.target as HTMLInputElement).files?.[0];if(!file)return;
  if(file.size>262144){status.textContent="File too large.";return;}
- area.value=await file.text();validate();
+ try{const json=await file.text();schema.parse(JSON.parse(json));area.value=json;validate();}catch(e){status.textContent="Import failed; the existing profile is unchanged."; }
 });
 exportButton.addEventListener("click",()=>{if(!valid)return;const url=URL.createObjectURL(new Blob([JSON.stringify(valid,null,2)+"\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="profile.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+useButton.addEventListener("click",()=>{if(!valid)return;try{transferProfile(valid);location.href=new URL("../builder/",location.href).href;}catch(e){status.textContent="Could not transfer the profile. Export JSON instead.";}});
 validate();
 </script></body></html>

@@ -13,7 +13,7 @@ const base=import.meta.env.BASE_URL;
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{profile.name} | Digital Resume</title>
 <meta name="description" content={profile.intro}/>
-<meta name="theme-color" content="#f7f5ef"/>
+<meta name="theme-color" content="#f5f1e9"/>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,13 +30,13 @@ const base=import.meta.env.BASE_URL;
 {profile.education.slice(0,1).map(e=><div><h2>{e.degree}</h2><p>{e.institution}</p><p>{e.detail}</p></div>)}
 <hr/><p class="eyebrow">Focus areas</p><ul>{profile.focusAreas.map(area=><li>{area}</li>)}</ul>
 </aside></section>
-<section class="overview" aria-label="Explore my work"><p class="eyebrow">Explore my work</p><div class="quick-grid">
+<section class="overview" aria-label="Explore my work"><p class="eyebrow">Index / Explore my work</p><div class="quick-grid">
 <a href="#experience"><small>01 / CAREER</small><strong>Professional experience</strong><span>Explore →</span></a>
 <a href="#projects"><small>02 / WORK</small><strong>Selected projects</strong><span>Explore →</span></a>
 <a href="#research"><small>03 / STUDY</small><strong>Research &amp; education</strong><span>Explore →</span></a>
 </div></section>
 <section class="section" id="skills"><div class="section-head"><p class="eyebrow">01 / Technical expertise</p><h2>Skills in practice</h2><p>Select a skill to see related roles and projects.</p></div>
-<div class="filters" role="group" aria-label="Filter experience and projects by skill"><button type="button" data-skill="" aria-pressed="true">All skills</button>{skills.map(s=><button type="button" data-skill={s} aria-pressed="false">{s}</button>)}</div><p class="filter-status" id="filter-status" aria-live="polite">Showing all experience and projects.</p>
+<div class="filter-toolbar"><label for="skill-search">Find a skill</label><input id="skill-search" type="search" placeholder="Search skills" autocomplete="off"/></div><div class="filters" role="group" aria-label="Filter experience and projects by skill"><button type="button" data-skill="" aria-pressed="true">All skills</button>{skills.map(s=><button type="button" data-skill={s} aria-pressed="false">{s}</button>)}</div><p id="skill-empty" hidden>No skills match your search.</p><p class="filter-status" id="filter-status" aria-live="polite">Showing all experience and projects.</p>
 </section>
 <section class="section" id="experience"><div class="section-head"><p class="eyebrow">02 / Career</p><h2>Professional experience</h2></div>
 <div class="timeline">{profile.experience.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="role"><div class="period">{x.period}</div><div><h3>{x.role}</h3><p class="organisation">{x.organisation}</p><p>{x.summary}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div></div></article>)}</div><p data-empty="experience" hidden>No experience matches this skill.</p></section>
@@ -62,6 +62,7 @@ for(const button of buttons)button.addEventListener("click",()=>{
   }
   if(status)status.textContent=skill?"Showing "+entries.filter(e=>!e.hidden).length+" related entries for "+skill+".":"Showing all experience and projects.";
 });
-document.querySelector("#print")?.addEventListener("click",()=>window.print());
+const search=document.querySelector<HTMLInputElement>("#skill-search")!;
+search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();for(const button of buttons)button.hidden=!!button.dataset.skill&&!button.dataset.skill.toLowerCase().includes(q);document.getElementById("skill-empty")!.hidden=buttons.some(b=>!!b.dataset.skill&&!b.hidden);});
 </script>
 </body></html>

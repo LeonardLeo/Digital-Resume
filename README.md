@@ -17,11 +17,11 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser checks exercise the skill filter, responsive widths and print preview. The print layout includes all experience and project entries even when a skill filter is active. The professional profile is a selected technical career history; review the contents before publishing. The original Streamlit source remains available in the repository.
+The browser checks exercise the skill filter, responsive widths and print preview. The print layout includes all experience and project entries even when a skill filter is active. The professional profile is a selected technical career history; review the contents before publishing. 
 
 ## Product scope
 
-The static site includes a dedicated case-study page for each project, a CV builder at `/builder/` with role targeting, selectable entries, derived skills, plain-text export and browser print-to-PDF, and a local profile editor at `/editor/` with JSON import, schema validation, preview and export. No data is uploaded, persisted remotely or published by the editor. Import an exported profile into the CV builder to generate a tailored local CV without rebuilding. Replace the configuration file and rebuild to publish changes. PDF export uses the browser print dialog; automated checks generate a PDF preview. A separate live deployment and final content and accessibility review remain future work.
+The static site includes a dedicated case-study page for each project, a CV builder at `/builder/` with role targeting, selectable entries, derived skills, plain-text and standalone HTML export, optional sections, section ordering and browser print-to-PDF, and a local profile editor at `/editor/` with JSON import, schema validation, preview and export. No data is uploaded, persisted remotely or published by the editor. Send a validated profile directly to the CV builder through temporary tab-local session storage, or import its JSON file. The transfer is removed from session storage when consumed. Replace the configuration file and rebuild to publish changes. PDF export uses the browser print dialog; automated checks generate a PDF preview. A separate live deployment and final content and accessibility review remain future work.
 
 ## Validation and configuration
 
