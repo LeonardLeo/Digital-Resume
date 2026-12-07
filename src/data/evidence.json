@@ -1,0 +1,32 @@
+{
+  "climate": {
+    "file": "climate.jpg",
+    "caption": "Initiative explorer using illustrative company data",
+    "source": "https://github.com/LeonardLeo/ClimateAction-Insights-SMB/blob/main/docs/screenshots/workspace.jpg",
+    "sha": "e44c47c333c28bb82b7fbd8fc28aae7097a7ea71"
+  },
+  "diamond": {
+    "file": "diamond.svg",
+    "caption": "Cross-validated regression model comparison",
+    "source": "https://github.com/LeonardLeo/Diamond-Price-Prediction/blob/main/docs/model-comparison.svg",
+    "sha": "061d4454a869d8b999b4449a38a4d8dfcb5f7f49"
+  },
+  "covid": {
+    "file": "covid.jpg",
+    "caption": "Historical policy and outcomes dashboard",
+    "source": "https://github.com/LeonardLeo/COVID-19-Policy-and-Outcomes-Dashboard/blob/main/browser-review/desktop.jpg",
+    "sha": "b07a1689113e68f3406af8af83da17197444dd99"
+  },
+  "books": {
+    "file": "books.svg",
+    "caption": "Extracted catalogue summary",
+    "source": "https://github.com/LeonardLeo/Automated-Book-Data-Extraction/blob/main/docs/catalogue-summary.svg",
+    "sha": "ce1bc27eee0c354a5106b67fdcb7cf1551a8f4d3"
+  },
+  "air-quality": {
+    "file": "air-quality.svg",
+    "caption": "Forecast evaluation by horizon",
+    "source": "https://github.com/LeonardLeo/Air-Quality-Forecasting-and-CO-Estimation/blob/main/docs/horizon-comparison.svg",
+    "sha": "356723ddb49c5e5de4b7b9876654cc948e0f5e78"
+  }
+}
