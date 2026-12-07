@@ -13,15 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install
-      - run: |
-          node --input-type=module <<'JS'
-          import {readFileSync} from "node:fs";
-          const b=readFileSync("package-lock.json").toString("base64");
-          for(let i=0;i<b.length;i+=6000)console.log("LOCK_"+(i/6000)+" "+b.slice(i,i+6000));
-          JS
-      - run: npm audit --json > review-audit.json || true
-      - run: node -e "const a=require('./review-audit.json'); console.log('DEPENDENCY_AUDIT',JSON.stringify(a.vulnerabilities)); console.log('AUDIT_COUNTS',JSON.stringify(a.metadata?.vulnerabilities));"
+      - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run build
       - run: npx playwright install --with-deps chromium

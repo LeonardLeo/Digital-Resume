@@ -51,7 +51,7 @@ npm run test:browser
 python tests/check_pdf.py
 ```
 
-The final command requires Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`). The browser suite covers skill search, pagination, case-study evidence, CV selection and formatting, mobile previews, profile import and transfer, entry editing and reordering, and automated accessibility checks. PDF checks verify page counts and selected content.
+The final command requires Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`). The [validation workflow](https://github.com/LeonardLeo/Digital-Resume/actions/workflows/validation.yml) checks locked dependencies with npm audit. The browser suite covers shareable skill filters, pagination, case-study evidence, CV selection and formatting, mobile previews, profile import and transfer, entry editing and reordering, and automated accessibility checks. PDF checks verify page counts and selected content.
 
 ## Project structure
 
