@@ -12,8 +12,11 @@ try {
   await page.locator("h1").waitFor();
   assert.equal(await page.locator("[data-entry]").count()>0,true);
   const all=await page.locator("[data-entry]:not([hidden])").count();
-  await page.getByRole("button",{name:"Python",exact:true}).click();
-  assert.match(await page.locator("#filter-status").innerText(),/Python/);
+  await page.getByRole("button",{name:"SQL",exact:true}).click();
+  assert.match(await page.locator("#filter-status").innerText(),/SQL/);
+  assert.ok(await page.locator("[data-entry]:not([hidden])").count()<all);
+  assert.equal(await page.locator("[data-empty=projects]").isVisible(),true);
+  assert.equal(await page.getByRole("button",{name:"SQL",exact:true}).getAttribute("aria-pressed"),"true");
   await page.getByRole("button",{name:"All skills",exact:true}).click();
   assert.equal(await page.locator("[data-entry]:not([hidden])").count(),all);
   await mkdir("review",{recursive:true});

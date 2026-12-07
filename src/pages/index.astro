@@ -28,7 +28,7 @@ const base=import.meta.env.BASE_URL;
 <div class="hero-links"><span>{profile.location}</span>{profile.links.map(x=><a href={x.url}>{x.label} ↗</a>)}</div>
 </div><aside class="profile-card" aria-label="Professional profile"><p class="eyebrow">Professional profile</p>
 {profile.education.slice(0,1).map(e=><div><h2>{e.degree}</h2><p>{e.institution}</p><p>{e.detail}</p></div>)}
-<hr/><p class="eyebrow">Focus areas</p><ul><li>Machine learning and analysis</li><li>Product engineering</li><li>Applied research</li></ul>
+<hr/><p class="eyebrow">Focus areas</p><ul>{profile.focusAreas.map(area=><li>{area}</li>)}</ul>
 </aside></section>
 <section class="overview" aria-label="Explore my work"><p class="eyebrow">Explore my work</p><div class="quick-grid">
 <a href="#experience"><small>01 / CAREER</small><strong>Professional experience</strong><span>Explore →</span></a>

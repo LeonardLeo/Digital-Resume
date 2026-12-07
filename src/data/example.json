@@ -37,5 +37,10 @@
       ]
     }
   ],
-  "research": []
+  "research": [],
+  "focusAreas": [
+    "Reporting",
+    "Data quality",
+    "Analytics"
+  ]
 }

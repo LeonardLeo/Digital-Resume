@@ -5,6 +5,7 @@ const skills=z.array(z.string().trim().min(1)).min(1);
 export const schema=z.object({
   name:z.string().trim().min(1),headline:z.string().trim().min(1),focus:z.string().trim().min(1),
   intro:z.string().trim().min(1),location:z.string().trim().min(1),
+  focusAreas:z.array(z.string().trim().min(1)).min(1),
   links:z.array(z.object({label:z.string().min(1),url})),
   education:z.array(z.object({degree:z.string().min(1),institution:z.string().min(1),detail:z.string().min(1)})),
   experience:z.array(z.object({id,role:z.string().min(1),organisation:z.string().min(1),period:z.string().min(1),summary:z.string().min(1),skills})),
