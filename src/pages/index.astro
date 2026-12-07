@@ -30,16 +30,16 @@ const featured=import.meta.env.PUBLIC_PROFILE!=="example"?profile.projects.find(
 <div class="hero-links"><span>{profile.location}</span>{profile.links.map(x=><a href={x.url}>{x.label} ↗</a>)}</div>
 </div><aside class="profile-card" aria-label="Professional profile"><p class="eyebrow">Professional profile</p>
 {profile.education.slice(0,1).map(e=><div><h2>{e.degree}</h2><p>{e.institution}</p><p>{e.detail}</p></div>)}
-<hr/><p class="eyebrow">Focus areas</p><ul>{profile.focusAreas.map(area=><li>{area}</li>)}</ul>
+<details class="focus-details" open><summary>Areas of focus</summary><ul>{profile.focusAreas.map(area=><li>{area}</li>)}</ul></details>
 </aside></section>
-{featured&&<section class="featured-work" aria-label="Featured project"><div class="featured-copy"><p class="eyebrow">Selected work / 01</p><h2>{featured.title}</h2><p>{featured.description}</p><a href={`${base}projects/${featured.id}/`}>Explore the case study →</a></div><a class="featured-image" href={`${base}projects/${featured.id}/`} aria-label="View ClimateAction case study"><img src={`${base}evidence/${evidence.climate.file}`} alt={evidence.climate.caption} loading="lazy"/></a></section>}
-<section class="overview" aria-label="Explore my work"><p class="eyebrow">Index / Explore my work</p><div class="quick-grid">
-<a href="#experience"><small>01 / CAREER</small><strong>Professional experience</strong><span>Explore →</span></a>
-<a href="#projects"><small>02 / WORK</small><strong>Selected projects</strong><span>Explore →</span></a>
-<a href="#research"><small>03 / STUDY</small><strong>Research &amp; education</strong><span>Explore →</span></a>
+<section class="overview" aria-label="Explore my work"><p class="eyebrow">Portfolio index</p><div class="quick-grid">
+<a href="#experience"><small>01 / CAREER</small><strong>Experience</strong><span>{profile.experience.length} roles <b aria-hidden="true">↗</b></span></a>
+<a href="#projects"><small>02 / WORK</small><strong>Projects</strong><span>{profile.projects.length} case studies <b aria-hidden="true">↗</b></span></a>
+<a href="#research"><small>03 / STUDY</small><strong>Research &amp; education</strong><span>{profile.research.length+profile.education.length+profile.awards.length} entries <b aria-hidden="true">↗</b></span></a>
 </div></section>
+{featured&&<section class="featured-work" aria-label="Featured project"><div class="featured-copy"><p class="eyebrow">Selected work / 01</p><h2>{featured.title}</h2><p>{featured.description}</p><a href={`${base}projects/${featured.id}/`}>Explore the case study →</a></div><a class="featured-image" href={`${base}projects/${featured.id}/`} aria-label="View ClimateAction case study"><img src={`${base}evidence/${evidence.climate.file}`} alt={evidence.climate.caption} loading="lazy"/></a></section>}
 <section class="section" id="skills"><div class="section-head"><p class="eyebrow">01 / Technical expertise</p><h2>Skills in practice</h2><p>Select a skill to see related roles and projects.</p></div>
-<div class="filter-toolbar"><label for="skill-search">Find a skill</label><input id="skill-search" type="search" placeholder="Search skills" autocomplete="off"/></div><div class="filters" role="group" aria-label="Filter experience and projects by skill"><button type="button" data-skill="" aria-pressed="true">All skills</button>{skills.map(s=><button type="button" data-skill={s} aria-pressed="false">{s}</button>)}</div><p id="skill-empty" hidden>No skills match your search.</p><p class="filter-status" id="filter-status" aria-live="polite">Showing all experience and projects.</p>
+<div class="filter-toolbar"><label for="skill-search">Find a skill</label><input id="skill-search" type="search" placeholder="Search skills" autocomplete="off"/></div><div class="filters" role="group" aria-label="Filter experience and projects by skill"><button type="button" data-skill="" aria-pressed="true">All skills</button>{skills.map(s=><button type="button" data-skill={s} aria-pressed="false">{s}</button>)}</div><p id="skill-empty" hidden>No skills match your search.</p><div class="evidence-navigation"><p class="filter-status" id="filter-status" aria-live="polite">Showing all experience and projects.</p><div><a id="matched-experience" href="#experience">Experience</a><a id="matched-projects" href="#projects">Projects</a></div></div>
 </section>
 <section class="section" id="experience"><div class="section-head"><p class="eyebrow">02 / Career</p><h2>Professional experience</h2></div>
 <div class="timeline">{profile.experience.map(x=><article data-entry data-skills={JSON.stringify(x.skills)} class="role"><div class="period">{x.period}</div><div><h3>{x.role}</h3><p class="organisation">{x.organisation}</p><p>{x.summary}</p><div class="tags">{x.skills.map(s=><span>{s}</span>)}</div></div></article>)}</div><nav class="section-pages" data-pager="experience" aria-label="Experience pages" hidden><button type="button" data-prev="experience">Previous experience</button><span data-page-status="experience" role="status"></span><button type="button" data-next="experience">Next experience</button></nav><p data-empty="experience" hidden>No experience matches this skill.</p></section>
@@ -54,7 +54,10 @@ const featured=import.meta.env.PUBLIC_PROFILE!=="example"?profile.projects.find(
 const buttons=[...document.querySelectorAll<HTMLButtonElement>("[data-skill]")];
 const entries=[...document.querySelectorAll<HTMLElement>("[data-entry]")];
 const status=document.querySelector("#filter-status");
-let skill="";
+const focus=document.querySelector<HTMLDetailsElement>(".focus-details");if(focus&&matchMedia("(max-width:600px)").matches)focus.open=false;
+const requested=new URLSearchParams(location.search).get("skill")??"";
+let skill=buttons.some(b=>b.dataset.skill===requested)?requested:"";
+buttons.forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.skill??"")===skill)));
 const pageSize=4;
 const groups=["experience","projects"] as const;
 const pages={experience:1,projects:1};
@@ -64,6 +67,7 @@ function display(){
   const all=[...document.querySelectorAll<HTMLElement>("#"+group+" [data-entry]")];
   const matched=all.filter(matches),max=Math.max(1,Math.ceil(matched.length/pageSize));
   pages[group]=Math.min(pages[group],max);
+  document.getElementById("matched-"+group)!.textContent=matched.length+(group==="experience"?(matched.length===1?" role":" roles"):(matched.length===1?" project":" projects"))+" →";
   const shown=new Set(matched.slice((pages[group]-1)*pageSize,pages[group]*pageSize));
   all.forEach(entry=>entry.hidden=!shown.has(entry));
   document.querySelector<HTMLElement>('[data-empty="'+group+'"]')!.hidden=matched.length>0;
@@ -77,7 +81,7 @@ function display(){
 for(const button of buttons)button.addEventListener("click",()=>{
  skill=button.dataset.skill??"";
  buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
- pages.experience=pages.projects=1;display();
+ pages.experience=pages.projects=1;const url=new URL(location.href);if(skill)url.searchParams.set("skill",skill);else url.searchParams.delete("skill");history.replaceState(null,"",url);display();
 });
 for(const group of groups)for(const [action,offset] of [["prev",-1],["next",1]] as const)document.querySelector('[data-'+action+'="'+group+'"]')!.addEventListener("click",()=>{pages[group]+=offset;display();});
 display();

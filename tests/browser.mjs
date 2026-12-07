@@ -30,12 +30,13 @@ try {
   await page.locator("#skill-search").fill("nonexistent skill");assert.equal(await page.locator("#skill-empty").isVisible(),true);
   await page.locator("#skill-search").fill("");
   await page.getByRole("button",{name:"SQL",exact:true}).click();
-  assert.match(await page.locator("#filter-status").innerText(),/SQL/);
+  assert.match(await page.locator("#filter-status").innerText(),/SQL/);assert.match(page.url(),/skill=SQL/);assert.match(await page.locator("#matched-experience").innerText(),/roles/);assert.match(await page.locator("#matched-projects").innerText(),/0 projects/);
   assert.ok(await page.locator("[data-entry]:not([hidden])").count()<all);
   assert.equal(await page.locator("[data-empty=projects]").isVisible(),true);
   assert.equal(await page.getByRole("button",{name:"SQL",exact:true}).getAttribute("aria-pressed"),"true");
   await page.getByRole("button",{name:"All skills",exact:true}).click();
   assert.equal(await page.locator("[data-entry]:not([hidden])").count(),all);
+  await page.goto("http://127.0.0.1:4321/?skill=SQL");assert.equal(await page.getByRole("button",{name:"SQL",exact:true}).getAttribute("aria-pressed"),"true");await page.getByRole("button",{name:"All skills",exact:true}).click();
   await mkdir("review",{recursive:true});
   for(const [name,width,height] of [["desktop",1440,1000],["mobile",390,844],["narrow",320,720]]){
     await page.setViewportSize({width,height});
