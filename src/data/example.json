@@ -1,0 +1,52 @@
+{
+  "name": "Alex Morgan",
+  "headline": "Data Analyst",
+  "focus": "Data · Research · Technology",
+  "intro": "I turn complex datasets into clear, reproducible analysis.",
+  "location": "Example location",
+  "links": [],
+  "education": [
+    {
+      "degree": "Example qualification",
+      "institution": "Example university",
+      "detail": "2024"
+    }
+  ],
+  "experience": [
+    {
+      "id": "analyst",
+      "role": "Data Analyst",
+      "organisation": "Example organisation",
+      "period": "2024 – Present",
+      "summary": "Developed reports and validated analytical datasets.",
+      "skills": [
+        "Python",
+        "SQL"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "example",
+      "title": "Example analysis",
+      "category": "Analytics",
+      "description": "A sample project for demonstrating profile configuration.",
+      "url": "https://example.com",
+      "skills": [
+        "Python"
+      ],
+      "caseStudy": {
+        "problem": "Organise an example dataset.",
+        "approach": "Validate the data and create a reproducible summary.",
+        "outcome": "Demonstration only."
+      }
+    }
+  ],
+  "research": [],
+  "focusAreas": [
+    "Reporting",
+    "Data quality",
+    "Analytics"
+  ],
+  "awards": []
+}

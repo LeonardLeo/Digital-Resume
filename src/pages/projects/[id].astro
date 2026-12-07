@@ -1,0 +1,19 @@
+---
+import { schema } from "../../lib/profile";
+import personal from "../../data/profile.json";
+import example from "../../data/example.json";
+import "../../styles/global.css";
+import evidence from "../../data/evidence.json";
+export function getStaticPaths(){
+ const profile=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:personal);
+ return profile.projects.map((project,i)=>({params:{id:project.id},props:{project,name:profile.name,media:import.meta.env.PUBLIC_PROFILE==="example"?null:Object.values(evidence).find(item=>item.source.startsWith(project.url+"/blob/")),next:profile.projects[(i+1)%profile.projects.length]}}));
+}
+const {project,name,media,next}=Astro.props;
+const base=import.meta.env.BASE_URL;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{project.title} | {name}</title></head><body>
+<header class="site-header"><div class="wrap topbar"><a href={base} class="wordmark">{name}</a><nav><a href={base+"#projects"}>All projects</a><a href={base+"builder/"} class="primary">Build CV ↗</a></nav></div></header>
+<main class="wrap detail-page"><a href={base+"#projects"} class="back">← Back to projects</a><p class="eyebrow">{project.category}</p><h1>{project.title}</h1><p class="lead">{project.description}</p><div class="tags">{project.skills.map(s=><span>{s}</span>)}</div>
+{media&&<figure class="case-evidence"><img src={`${base}evidence/${media.file}`} alt={media.caption}/><figcaption>{media.caption} · <a href={media.source}>Original project evidence</a></figcaption></figure>}
+{project.caseStudy&&<div class="detail-sections"><section><p class="eyebrow">01 / Context</p><h2>The problem</h2><p>{project.caseStudy.problem}</p></section><section><p class="eyebrow">02 / Method</p><h2>Approach</h2><p>{project.caseStudy.approach}</p></section><section><p class="eyebrow">03 / Evidence</p><h2>Results</h2><p>{project.caseStudy.outcome}</p></section></div>}
+<div class="case-footer"><a class="primary detail-link" href={project.url}>View repository ↗</a>{next&&next.id!==project.id&&<a href={`${base}projects/${next.id}/`}>Next project: {next.title} →</a>}</div></main><footer class="wrap footer"><span>{name}</span><span>Digital Resume</span></footer></body></html>

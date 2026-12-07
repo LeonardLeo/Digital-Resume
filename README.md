@@ -1,60 +1,65 @@
-# Interactive Digital Resume with Streamlit
+# Digital Resume
 
-This project utilizes [Streamlit](https://streamlit.io/) to create an interactive digital resume, showcasing personal skills, experiences, and projects in a web application format.
+A professional website and CV workspace built with Astro and TypeScript. Explore experience, research and project evidence, or configure an entirely different professional profile and compose a CV for a particular role.
 
-## Overview
+![Professional website with selected project evidence](docs/screenshots/profile.jpg)
 
-In the digital age, a static resume may not fully capture an individual's capabilities and projects. This project transforms a traditional resume into an interactive web application using Streamlit, allowing for a more engaging presentation of professional information.
+[Mobile profile](docs/screenshots/profile-mobile.jpg) · [Illustrated case study](docs/screenshots/case-study.jpg)
 
-## Features
+## Explore the profile
 
-- **Dynamic Content:** Sections for skills, experience, education, and projects that can be easily updated.
-- **Interactive Elements:** Incorporation of interactive components to enhance user engagement.
-- **Responsive Design:** Ensures compatibility across various devices and screen sizes.
+The website links skills to relevant roles and projects, with a searchable skill index, paginated collections and dedicated case studies. Each illustrated case study includes a link to the original project evidence.
 
-## Installation
+## Compose a CV
 
-To run this project locally:
+Choose experience and projects, reorder the main sections, select optional education, research, recognition and skills, and choose one of three document styles with standard or compact spacing. The preview updates as you work. Export a standalone HTML document, plain text or an A4 PDF through the browser print dialog.
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/LeonardLeo/Digital-Resume-with-Streamlit.git
-   ```
-2. **Navigate to the Project Directory:**
-   ```bash
-   cd Digital-Resume-with-Streamlit
-   ```
-3. **Install Required Dependencies:**
-   Ensure you have Python installed. Then, install the necessary packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **Run the Streamlit Application:**
-   ```bash
-   streamlit run CV.py
-   ```
+![CV composition workspace with document styling and selection controls](docs/screenshots/cv-builder.jpg)
 
-## Usage
+The profile editor supports JSON import, structured editing, reordering and validation. Use a validated profile directly in the CV builder, or export it for another session. [View the mobile profile editor](docs/screenshots/editor-mobile.jpg).
 
-Upon running the application, a local web server will start. You can view the digital resume by navigating to the provided URL in your web browser. Explore various sections to learn more about the individual's professional background and projects.
+Editing and composition run locally in the browser; the application does not upload profile information. A direct transfer uses temporary session storage, removed when consumed.
 
-## Customization
+## Run locally
 
-To tailor this digital resume to your own profile:
+Requires Node.js 24.
 
-- **Update Content:** Modify the `CV.py` file to reflect your personal information, experiences, and projects.
-- **Adjust Styling:** Customize the application's appearance by modifying Streamlit's theme settings or incorporating custom CSS.
-- **Add Sections:** Extend the application by adding new sections or interactive elements as desired.
+```bash
+npm ci
+npm run dev
+```
 
-## Resources
+Edit `src/data/profile.json` to configure the published profile. The independent example profile is in `src/data/example.json`.
 
-- [Streamlit Documentation](https://docs.streamlit.io/)
-- [Python](https://www.python.org/)
+```bash
+PUBLIC_PROFILE=example npm run build
+npm run preview
+```
 
-## Contributing
+On PowerShell, set `$env:PUBLIC_PROFILE = 'example'` before the build. The example does not include the personal portfolio evidence in its generated site. Set `BASE_PATH` for hosting under a repository subdirectory. Deploy the generated `dist/` directory to a static host.
 
-Contributions and suggestions are welcome! If you have ideas for improvements or encounter issues, please open an issue or submit a pull request.
+## Deploy to GitHub Pages
 
----
+In repository Settings → Pages, select GitHub Actions as the source. Then run **Publish Digital Resume** from the Actions tab on the main branch. The workflow builds for the configured repository path and publishes the static output. Review the profile before publishing.
 
-*Note: This project serves as a template for creating interactive digital resumes using Streamlit. Users are encouraged to customize it to best represent their professional profiles.*
+## Validation
+
+```bash
+npm run build
+npx playwright install chromium
+npm run test:browser
+python tests/check_pdf.py
+```
+
+The final command requires Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`). The [validation workflow](https://github.com/LeonardLeo/Digital-Resume/actions/workflows/validation.yml) checks locked dependencies with npm audit. The browser suite covers shareable skill filters, pagination, case-study evidence, CV selection and formatting, mobile previews, profile import and transfer, entry editing and reordering, and automated accessibility checks. PDF checks verify page counts and selected content.
+
+## Project structure
+
+- `src/data/`: profile configuration, example and evidence references
+- `src/lib/`: schema validation and temporary profile transfer
+- `src/pages/`: profile, project case studies, editor and CV workspace
+- `src/styles/`: website and shared document styles
+- `public/evidence/`: original project visuals
+- `tests/`: browser and export validation
+
+The personal profile presents a selected technical career history. Review your own information before publication.

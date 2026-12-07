@@ -1,0 +1,107 @@
+---
+import { schema } from "../lib/profile";
+import personal from "../data/profile.json";
+import example from "../data/example.json";
+import "../styles/global.css";
+import "../styles/cv.css";
+const p=schema.parse(import.meta.env.PUBLIC_PROFILE==="example"?example:personal);
+const base=import.meta.env.BASE_URL;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Build a CV | {p.name}</title></head><body>
+<header class="site-header no-print"><div class="wrap topbar"><a class="wordmark" href={base}>{p.name}</a><nav><a href={base}>Professional profile</a><a href={base+"editor/"}>Profile editor</a></nav></div></header>
+<main class="wrap builder-page"><div class="section-head no-print"><p class="eyebrow">Digital Resume / CV workspace</p><h1>Compose a CV.</h1><p>Prepare a role-specific CV from your own evidence. Nothing is uploaded.</p></div>
+<div class="export-toolbar no-print"><p id="selection-status" aria-live="polite"></p><div class="builder-actions"><button class="primary" id="print-cv">Print / save PDF</button><button id="text-cv">Download text</button><button id="html-cv">Download HTML</button></div></div><div class="mobile-workspace no-print" role="group" aria-label="Workspace view"><button type="button" data-workspace="controls" aria-pressed="true">Edit content</button><button type="button" data-workspace="preview" aria-pressed="false">View CV</button></div><div class="builder-grid cv-workspace" data-view="controls"><aside class="builder-controls no-print"><h2>Content &amp; format</h2><div class="format-controls"><div><label for="cv-style">Document style</label><select id="cv-style"><option value="editorial">Editorial</option><option value="modern">Modern</option><option value="plain">Plain</option></select></div><div><label for="cv-density">Text spacing</label><select id="cv-density"><option value="normal">Standard</option><option value="compact">Compact</option></select></div></div><details class="import-panel"><summary>Change profile</summary><label for="builder-import">Use your own profile (JSON, max 256 KiB)</label><input type="file" accept=".json,application/json" id="builder-import"/><div class="builder-actions"><button type="button" id="reset-profile">Restore site profile</button></div><p role="status" id="import-status">Using the site profile.</p></details><label for="target">Target role (optional)</label><input id="target" maxlength="100" placeholder="e.g. Data Scientist"/><label for="entry-search">Find experience or projects</label><input type="search" id="entry-search" placeholder="Role, organisation, skill…"/><p id="entry-search-status" class="muted" role="status"></p><div class="builder-actions"><button type="button" id="all">Select all</button><button type="button" id="none">Clear selection</button></div><details open class="cv-control-group"><summary>Experience</summary><fieldset id="select-experience"><legend class="sr">Experience</legend>{p.experience.map(x=><label class="check"><input type="checkbox" data-select={x.id} checked/>{x.organisation} · {x.role}</label>)}</fieldset></details><details class="cv-control-group"><summary>Projects</summary><fieldset id="select-projects"><legend class="sr">Projects</legend>{p.projects.map(x=><label class="check"><input type="checkbox" data-select={x.id} checked/>{x.title}</label>)}</fieldset></details><fieldset id="optional-sections"><legend>Additional sections</legend>{["Education","Recognition","Research","Skills"].map(s=><label class="check"><input type="checkbox" data-section-toggle={s.toLowerCase()} checked/>{s}</label>)}</fieldset><label for="cv-order">Section order</label><select id="cv-order"><option value="experience">Experience first</option><option value="projects">Projects first</option></select></aside>
+<article class="cv-sheet" data-style="editorial" data-density="normal" id="cv-preview" aria-label="CV preview"><h2>{p.name}</h2><p id="cv-headline">{p.headline}</p><p>{p.location} · {p.links.map(x=>x.url).join(" · ")}</p><p>{p.intro}</p>
+<h3 data-group-heading="experience">Experience</h3>{p.experience.map(x=><section class="cv-entry" data-cv-entry={x.id} data-group="experience"><h4>{x.role} | {x.organisation}</h4><p>{x.period}</p><p>{x.summary}</p></section>)}
+<h3 data-group-heading="projects">Projects</h3>{p.projects.map(x=><section class="cv-entry" data-cv-entry={x.id} data-group="projects"><h4>{x.title}</h4><p>{x.description}</p><p class="cv-url">{x.url}</p></section>)}
+<h3>Education and recognition</h3>{p.education.map(e=><p>{e.degree} | {e.institution} | {e.detail}</p>)}{p.awards.map(a=><p>{a.title} | {a.detail}</p>)}
+<h3>Skills</h3><p id="cv-skills"></p></article></div></main>
+<script is:inline type="application/json" id="builder-profile" set:html={JSON.stringify(p).replace(/</g,"\\u003c")}></script>
+<script>
+import {schema} from "../lib/profile";
+import {consumeProfile} from "../lib/transfer";
+import cvCss from "../styles/cv.css?raw";
+type Profile=ReturnType<typeof schema.parse>;
+const initial=schema.parse(JSON.parse(document.getElementById("builder-profile")!.textContent!));
+let profile:Profile=initial;
+const preview=document.getElementById("cv-preview")!;
+const status=document.getElementById("import-status")!;
+const target=document.querySelector<HTMLInputElement>("#target")!;
+const selectNodes=()=>[...document.querySelectorAll<HTMLInputElement>("[data-select]")];
+function element<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string,cls?:string){
+ const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;
+}
+function renderProfile(){
+ for(const group of ["experience","projects"] as const){
+   const fieldset=document.getElementById("select-"+group)!;
+   fieldset.replaceChildren(element("legend",group==="experience"?"Experience":"Projects","sr"));
+   for(const item of profile[group]){
+     const label=element("label",undefined,"check"),box=element("input");box.type="checkbox";box.checked=true;box.dataset.select=item.id;
+     label.dataset.search=JSON.stringify(item).toLowerCase();label.append(box,document.createTextNode("role" in item?item.organisation+" · "+item.role:item.title));fieldset.append(label);
+   }
+ }
+ const headline=element("p",profile.headline);headline.id="cv-headline";
+ preview.replaceChildren(element("h2",profile.name),headline,element("p",[profile.location,...profile.links.map(x=>x.url)].join(" · ")),element("p",profile.intro));
+ for(const group of ["experience","projects"] as const){
+   const title=element("h3",group==="experience"?"Experience":"Projects");title.dataset.groupHeading=group;preview.append(title);
+   for(const item of profile[group]){
+     const entry=element("section",undefined,"cv-entry");entry.dataset.cvEntry=item.id;entry.dataset.group=group;
+     if("role" in item)entry.append(element("h4",item.role+" | "+item.organisation),element("p",item.period),element("p",item.summary));
+     else entry.append(element("h4",item.title),element("p",item.description),element("p",item.url,"cv-url"));
+     preview.append(entry);
+   }
+ }
+ for(const [key,title,items] of [["education","Education",profile.education.map(e=>[e.degree,e.institution,e.detail].join(" | "))],["recognition","Recognition",profile.awards.map(a=>[a.title,a.detail].join(" | "))],["research","Research",profile.research.map(r=>[r.title,r.description].join(" | "))]] as const){
+   if(!items.length)continue;const section=element("section");section.dataset.optional=key;section.append(element("h3",title));for(const item of items)section.append(element("p",item));preview.append(section);
+ }
+ const skillHeading=element("h3","Skills"),skillText=element("p");skillHeading.id="cv-skills-heading";skillText.id="cv-skills";const skillsSection=element("section");skillsSection.dataset.optional="skills";skillsSection.append(skillHeading,skillText);preview.append(skillsSection);
+ filterEntries();refresh();
+}
+function filterEntries(){const q=document.querySelector<HTMLInputElement>("#entry-search")!.value.trim().toLowerCase();const labels=[...document.querySelectorAll<HTMLElement>("[data-search]")];labels.forEach(l=>l.hidden=!!q&&!l.dataset.search!.includes(q));document.getElementById("entry-search-status")!.textContent=q?labels.filter(l=>!l.hidden).length+" matching entries; existing selections retained.":"";if(q)document.querySelectorAll<HTMLDetailsElement>(".cv-control-group").forEach(d=>d.open=true);}
+function refresh(){
+ preview.dataset.style=document.querySelector<HTMLSelectElement>("#cv-style")!.value;
+ preview.dataset.density=document.querySelector<HTMLSelectElement>("#cv-density")!.value;
+ const chosen=new Set(selectNodes().filter(c=>c.checked).map(c=>c.dataset.select));
+ const optional=[...document.querySelectorAll<HTMLInputElement>("[data-section-toggle]")];
+ optional.forEach(c=>{const el=preview.querySelector<HTMLElement>(`[data-optional="${c.dataset.sectionToggle}"]`);if(el)el.hidden=!c.checked;});
+ const order=document.querySelector<HTMLSelectElement>("#cv-order")!.value;
+ const groups=order==="projects"?["projects","experience"]:["experience","projects"];
+ const before=preview.querySelector("[data-optional]");
+ for(const group of groups){const heading=preview.querySelector(`[data-group-heading="${group}"]`)!;preview.insertBefore(heading,before);for(const entry of [...preview.querySelectorAll(`[data-group="${group}"]`)])preview.insertBefore(entry,before);}
+ document.querySelectorAll<HTMLElement>("[data-cv-entry]").forEach(e=>e.hidden=!chosen.has(e.dataset.cvEntry));
+ for(const group of ["experience","projects"])document.querySelector<HTMLElement>('[data-group-heading="'+group+'"]')!.hidden=!document.querySelector('[data-group="'+group+'"]:not([hidden])');
+ const skills=[...new Set([...profile.experience,...profile.projects].filter(x=>chosen.has(x.id)).flatMap(x=>x.skills))].sort();
+ document.getElementById("cv-skills")!.textContent=skills.join(" · ");
+ document.getElementById("cv-skills-heading")!.hidden=skills.length===0;
+ document.getElementById("cv-skills")!.hidden=skills.length===0;
+ document.getElementById("selection-status")!.textContent=chosen.size+(chosen.size===1?" entry selected.":" entries selected.");
+ const role=target.value.trim();document.getElementById("cv-headline")!.textContent=role?"Target role: "+role+" | "+profile.headline:profile.headline;
+}
+document.querySelector(".builder-controls")!.addEventListener("change",e=>{if((e.target as HTMLElement).matches("[data-select],[data-section-toggle],#cv-order,#cv-style,#cv-density"))refresh();});
+target.addEventListener("input",refresh);
+document.querySelector("#entry-search")!.addEventListener("input",filterEntries);
+for(const button of document.querySelectorAll<HTMLButtonElement>("[data-workspace]"))button.addEventListener("click",()=>{document.querySelector<HTMLElement>(".cv-workspace")!.dataset.view=button.dataset.workspace;document.querySelectorAll("[data-workspace]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));});
+for(const id of ["all","none"])document.getElementById(id)!.addEventListener("click",()=>{selectNodes().forEach(c=>c.checked=id==="all");refresh();});
+const input=document.querySelector<HTMLInputElement>("#builder-import")!;
+input.addEventListener("change",async()=>{
+ const file=input.files?.[0];if(!file)return;
+ try{
+   if(file.size>262144)throw Error("Profile exceeds 256 KiB.");
+   const imported=schema.parse(JSON.parse(await file.text()));
+   profile=imported;target.value="";renderProfile();status.textContent="Imported "+profile.name+". This profile is used only in this browser session.";
+ }catch(e){status.textContent="Import failed; the existing CV is unchanged. "+(e instanceof Error?e.message.slice(0,250):"Check the JSON.");}
+});
+document.getElementById("reset-profile")!.addEventListener("click",()=>{profile=initial;input.value="";target.value="";renderProfile();status.textContent="Using the site profile.";});
+document.getElementById("print-cv")!.addEventListener("click",()=>window.print());
+function selectedText(){const clone=preview.cloneNode(true) as HTMLElement;clone.querySelectorAll("[hidden]").forEach(n=>n.remove());clone.removeAttribute("id");clone.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));clone.style.cssText="position:absolute;left:-100000px;top:0;width:760px;visibility:visible;display:block;";clone.setAttribute("aria-hidden","true");document.body.append(clone);try{return clone.innerText;}finally{clone.remove();}}
+document.getElementById("text-cv")!.addEventListener("click",()=>{const a=document.createElement("a");const url=URL.createObjectURL(new Blob([selectedText()+"\n"],{type:"text/plain;charset=utf-8"}));a.href=url;a.download="digital-resume.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+document.getElementById("html-cv")!.addEventListener("click",()=>{
+ const copy=preview.cloneNode(true) as HTMLElement;copy.querySelectorAll("[hidden]").forEach(n=>n.remove());copy.removeAttribute("id");
+ const doc=document.implementation.createHTMLDocument(profile.name+" — CV");
+ doc.documentElement.lang="en";const meta=doc.createElement("meta");meta.setAttribute("charset","utf-8");doc.head.prepend(meta);
+ const style=doc.createElement("style");style.textContent="body{max-width:760px;margin:32px auto;padding:0 20px;color:#25242a}@media print{body{margin:0;padding:0;max-width:none}}"+cvCss;doc.head.append(style);doc.body.append(copy);
+ const url=URL.createObjectURL(new Blob(["<!doctype html>\n"+doc.documentElement.outerHTML],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="digital-resume.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+try{const transferred=consumeProfile();if(transferred){profile=transferred;status.textContent="Imported "+profile.name+" from the local profile editor.";}}catch{status.textContent="The transferred profile was invalid; using the site profile.";}
+renderProfile();
+</script></body></html>
