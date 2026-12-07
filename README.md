@@ -22,10 +22,10 @@ Editing and composition run locally in the browser; the application does not upl
 
 ## Run locally
 
-Requires Node.js 22.
+Requires Node.js 24.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 

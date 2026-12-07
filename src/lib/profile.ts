@@ -1,11 +1,11 @@
 import { z } from "zod";
 const id=z.string().regex(/^[a-z][a-z0-9-]*$/);
-const url=z.string().url().refine(v=>new URL(v).protocol==="https:","Use HTTPS links.");
-const skills=z.array(z.string().trim().min(1)).min(1);
+const url=z.string().max(2048).url().refine(v=>{try{return new URL(v).protocol==="https:";}catch{return false;}},"Use HTTPS links.");
+const skills=z.array(z.string().trim().min(1).max(100)).min(1).max(100);
 export const schema=z.object({
-  name:z.string().trim().min(1),headline:z.string().trim().min(1),focus:z.string().trim().min(1),
-  intro:z.string().trim().min(1),location:z.string().trim().min(1),
-  focusAreas:z.array(z.string().trim().min(1)).min(1),
+  name:z.string().trim().min(1).max(300),headline:z.string().trim().min(1).max(500),focus:z.string().trim().min(1).max(500),
+  intro:z.string().trim().min(1).max(4000),location:z.string().trim().min(1).max(500),
+  focusAreas:z.array(z.string().trim().min(1).max(300)).min(1).max(100),
   links:z.array(z.object({label:z.string().min(1),url})),
   education:z.array(z.object({degree:z.string().min(1),institution:z.string().min(1),detail:z.string().min(1)})),
   experience:z.array(z.object({id,role:z.string().min(1),organisation:z.string().min(1),period:z.string().min(1),summary:z.string().min(1),skills})),

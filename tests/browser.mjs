@@ -3,7 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";
 import { mkdir,readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-const proc=spawn(process.execPath,["node_modules/astro/astro.js","preview","--host","127.0.0.1","--port","4321"],{stdio:"inherit"});
+const astroPackage=JSON.parse(await readFile("node_modules/astro/package.json","utf8"));
+const astroBin=typeof astroPackage.bin==="string"?astroPackage.bin:astroPackage.bin.astro;
+const proc=spawn(process.execPath,["node_modules/astro/"+astroBin,"preview","--host","127.0.0.1","--port","4321"],{stdio:"inherit"});
 let browser;
 async function audit(page,label){const results=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();const critical=results.violations;console.log("ACCESSIBILITY",label,JSON.stringify(results.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}))));assert.equal(critical.length,0,label+" accessibility failures");}
 async function capture(page,name){await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo(0,0)});const s=(await page.screenshot({type:"jpeg",quality:75})).toString("base64");for(let i=0;i<s.length;i+=6000)console.log("REVIEW_"+name+"_"+(i/6000)+" "+s.slice(i,i+6000));}
