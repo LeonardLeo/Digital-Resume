@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir,readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const proc=spawn(process.execPath,["node_modules/astro/astro.js","preview","--host","127.0.0.1","--port","4321"],{stdio:"inherit"});
 let browser;
@@ -49,6 +49,19 @@ try {
   await page.emulateMedia({media:"print"});
   await page.pdf({path:"review/print-preview.pdf",format:"A4",printBackground:false});
   await page.emulateMedia({media:"screen"});
+  const sample=JSON.parse(await readFile("src/data/example.json","utf8"));sample.name="Imported Example";
+  await page.locator("#builder-import").setInputFiles({name:"profile.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(sample))});
+  await page.getByText("Imported Imported Example.",{exact:false}).waitFor();
+  assert.equal(await page.locator("#cv-preview h2").innerText(),"Imported Example");
+  await page.getByRole("button",{name:"Clear selection"}).click();
+  await page.locator("[data-select]").first().check();
+  const exported=page.waitForEvent("download");await page.getByRole("button",{name:"Download text"}).click();
+  const body=await readFile(await (await exported).path(),"utf8");assert.match(body,/Imported Example/);assert.ok(!body.includes(sample.projects[0].title));
+  await page.locator("#builder-import").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{invalid")});
+  await page.waitForFunction(()=>document.querySelector("#import-status")?.textContent?.startsWith("Import failed"));
+  assert.equal(await page.locator("#cv-preview h2").innerText(),"Imported Example");
+  await page.getByRole("button",{name:"Restore site profile"}).click();
+  assert.equal(await page.locator("#cv-preview h2").innerText(),"Leonard Onyiriuba");
   await page.goto("http://127.0.0.1:4321/editor/");
   await page.locator(".advanced-editor summary").click();
   await page.getByRole("button",{name:"Validate",exact:true}).click();
